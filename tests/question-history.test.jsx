@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { BookProvider } from '../src/book/BookContext.jsx';
+import { BookProvider, useUnitRecord } from '../src/book/BookContext.jsx';
 import UnitClosing from '../src/book/close/UnitClosing.jsx';
 import * as questionApi from '../src/book/qft/questions.js';
 import * as unitRecordApi from '../src/storage/unitRecords.js';
@@ -71,19 +71,38 @@ describe('question history', () => {
   });
 });
 
-describe('pilot record identity and exported question history', () => {
-  it('creates an opaque id only for pilot units and keeps it stable', () => {
-    const isPilotUnit = unitRecordApi.isPilotUnit ?? (() => false);
-    const ensurePilotRecordId = unitRecordApi.ensurePilotRecordId ?? ((unitId, value) => value);
-    expect(isPilotUnit('01-01')).toBe(true);
-    expect(isPilotUnit('03-01')).toBe(true);
-    expect(isPilotUnit('01-02')).toBe(false);
-    const record = { ...unitRecordApi.emptyUnitRecord('01-01'), displayName: '학생 이름' };
-    const withId = ensurePilotRecordId('01-01', record);
+describe('record identity and exported question history', () => {
+  it('creates an opaque id for every unit and keeps it stable', () => {
+    const record = { ...unitRecordApi.emptyUnitRecord('02-03'), displayName: '학생 이름' };
+    const withId = unitRecordApi.ensureRecordId(record);
     expect(withId.recordId).toBeTruthy();
     expect(withId.recordId).not.toBe('학생 이름');
-    expect(ensurePilotRecordId('01-01', withId).recordId).toBe(withId.recordId);
-    expect(ensurePilotRecordId('01-02', record)).toBe(record);
+    expect(unitRecordApi.ensureRecordId(withId).recordId).toBe(withId.recordId);
+    expect(unitRecordApi.ensureRecordId({ ...record, recordId: 'existing-id' }).recordId).toBe('existing-id');
+  });
+
+  it('reads a legacy record without inferring its origin and creates identity on its first update', () => {
+    function LegacyRecordProbe() {
+      const [record, update] = useUnitRecord('02-03');
+      return <>
+        <output aria-label="legacy record">{JSON.stringify(record)}</output>
+        <button type="button" onClick={() => update((current) => ({ ...current, reflection: '첫 실제 갱신' }))}>기록 갱신</button>
+      </>;
+    }
+    const legacy = { ...unitRecordApi.emptyUnitRecord('02-03'), questions: [{ id: 'old-q', text: '예전 질문' }] };
+    const storage = memoryStorage({ [unitRecordApi.STORAGE_KEY_V4]: JSON.stringify({ version: 4, units: { '02-03': legacy } }) });
+    render(<BookProvider book={makeBook()} storage={storage}><LegacyRecordProbe /></BookProvider>);
+
+    const firstRead = JSON.parse(screen.getByLabelText('legacy record').textContent);
+    expect(firstRead).not.toHaveProperty('recordId');
+    expect(firstRead.questions[0]).not.toHaveProperty('origin');
+
+    fireEvent.click(screen.getByRole('button', { name: '기록 갱신' }));
+    const updated = JSON.parse(storage.data[unitRecordApi.STORAGE_KEY_V4]).units['02-03'];
+    expect(updated.recordId).toBeTruthy();
+    expect(updated.questions[0]).not.toHaveProperty('origin');
+    expect(updated.questions[0]).not.toHaveProperty('initialText');
+    expect(updated.reflection).toBe('첫 실제 갱신');
   });
 
   it('round-trips optional question and selection history in schema version 1', () => {
@@ -108,7 +127,7 @@ describe('pilot record identity and exported question history', () => {
 });
 
 describe('explicit revision editor', () => {
-  it('keeps the revision step editable when a pilot record has no question target', () => {
+  it('keeps the revision step editable when a record has no question target', () => {
     const record = { ...unitRecordApi.emptyUnitRecord('01-01'), revisedQuestion: '', stageTimes: { explain: 't' } };
     const storage = memoryStorage({ [unitRecordApi.STORAGE_KEY_V4]: JSON.stringify({ version: 4, units: { '01-01': record } }) });
     const book = makeBook();

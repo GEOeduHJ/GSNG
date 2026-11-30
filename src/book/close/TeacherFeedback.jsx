@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import { importFeedbackFile, parseFeedbackFile, resetExplanationRevisionBaseline, saveFeedbackResponse } from '../../storage/feedbackFile.js';
-import { isPilotUnit } from '../../storage/unitRecords.js';
 import { questionText } from '../qft/questions.js';
 
 function readFile(file) {
@@ -40,7 +39,6 @@ export default function TeacherFeedback({ record, update, unit }) {
   const [responseErrors, setResponseErrors] = useState({});
   const currentRecord = useRef(record);
   currentRecord.current = record;
-  if (!isPilotUnit(unit.id)) return null;
 
   async function importFile(event) {
     const file = event.target.files?.[0];

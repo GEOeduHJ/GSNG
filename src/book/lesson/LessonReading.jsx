@@ -48,7 +48,7 @@ export default function LessonReading({ unit, lesson, wide, selectedId, onSelect
         <aside className="opener" aria-label="생각 열기">
           <p className="opener-label">생각 열기</p>
           <p>{lesson.opener}</p>
-          <RoutineCard unit={unit} lesson={lesson} slot="opener" routine={routineForSlot(book, lesson, 'opener')} />
+          <RoutineCard unit={unit} lesson={lesson} slot="opener" routine={routineForSlot(book, lesson, 'opener')} showQuestionContext={false} />
         </aside>
       )}
       <div className="prose">

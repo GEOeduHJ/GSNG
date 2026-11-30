@@ -14,7 +14,7 @@ const selectedQuestion = {
   revisions: [{ id: 'r1', before: '처음 질문', after: '지금 이어갈 질문은 무엇일까?', reason: '자료를 좁혔다', source: 'student', evidenceIds: [], createdAt: '2026-11-28T00:00:00.000Z' }],
 };
 
-function pilotFixture({ unitId = '01-01', index = 2, recordPatch = {} } = {}) {
+function flowFixture({ unitId = '01-01', index = 2, recordPatch = {} } = {}) {
   const book = makeBook({ moduleLesson: true });
   const sourceUnit = book.units[0];
   const sourceLesson = sourceUnit.lessons[1];
@@ -52,8 +52,8 @@ function lessonContents({ book, unit, lesson, storage }) {
   );
 }
 
-function renderPilot(options) {
-  const fixture = pilotFixture(options);
+function renderFlow(options) {
+  const fixture = flowFixture(options);
   render(lessonContents(fixture));
   return fixture;
 }
@@ -67,63 +67,56 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('question-based pilot routines', () => {
+describe('question-centered lesson flow', () => {
   it('shows one mapped basic routine and keeps other thinking routines collapsed as choices', () => {
-    renderPilot({ index: 2 });
+    renderFlow({ index: 2 });
 
     expect(screen.getByRole('heading', { name: '내 질문으로 자료 읽기' })).toBeTruthy();
-    expect(screen.getByText(/응답은 근거 초안에 불러와 확인·수정한 뒤 질문에 붙일 수 있습니다/)).toBeTruthy();
+    expect(screen.getByText(/루틴이나 활동 응답을 근거 초안에 불러와 확인·수정한 뒤 질문에 붙일 수 있습니다/)).toBeTruthy();
     expect(screen.getByText('현재 선택한 질문')).toBeTruthy();
-    expect(within(document.querySelector('.pilot-question-context')).getByText('지금 이어갈 질문은 무엇일까?')).toBeTruthy();
+    expect(within(document.querySelector('.selected-question-context')).getByText('지금 이어갈 질문은 무엇일까?')).toBeTruthy();
     expect(document.querySelectorAll('.routine-card[data-default="true"]')).toHaveLength(2);
     expect(document.querySelector('.routine-card[data-slot="inquiry"][data-default="true"]')).toBeTruthy();
     expect(document.querySelector('details.routine-card[data-slot="opener"]').open).toBe(false);
     expect(document.querySelector('details.routine-card[data-slot="closing"]')).toBeNull();
   });
 
-  it('uses opener for lesson 1 in both pilot units', () => {
-    for (const [index, unitId] of ['01-01', '03-01'].entries()) {
-      const { lesson, storage } = renderPilot({ unitId, index: 1 });
+  it('uses opener in section 1 and keeps inquiry as an optional choice', () => {
+    for (const [index, unitId] of ['01-01', '03-01', '02-03'].entries()) {
+      const { lesson, storage } = renderFlow({ unitId, index: 1 });
       expect(document.querySelector('.routine-card[data-slot="opener"][data-default="true"]')).toBeTruthy();
       expect(document.querySelector('details.routine-card[data-slot="inquiry"]').open).toBe(false);
       expect(document.querySelector('.routine-card[data-slot="closing"][data-default="true"]')).toBeTruthy();
       expect(lesson.id).toBe(`lesson-${unitId}-1`);
-      screen.getByRole('heading', { name: '내 질문으로 자료 읽기' });
+      expect(screen.getAllByRole('heading', { name: '내 질문으로 자료 읽기' })).toHaveLength(1);
       expect(saved(storage, unitId).questions[0].id).toBe('q1');
-      if (index === 0) cleanup();
+      cleanup();
     }
   });
 
-  it('keeps the selected question, inquiry routine, and core activity in order across pilot lessons 1–3', () => {
-    for (const unitId of ['01-01', '03-01']) {
-      for (const index of [1, 2, 3]) {
-        const { book, unit, lesson, storage } = pilotFixture({ unitId, index });
-        render(lessonContents({ book, unit, lesson, storage }));
+  it.each([['02-03', 2], ['02-01', 4]])('%s section %i orders selected question, inquiry routine, and expanded activity', (unitId, index) => {
+    const { book, unit, lesson, storage } = flowFixture({ unitId, index });
+    render(lessonContents({ book, unit, lesson, storage }));
 
-        const activity = document.querySelector('.activity');
-        const question = activity.querySelector('.pilot-question-context');
-        const routine = activity.querySelector('.routine-card[data-slot="inquiry"]');
-        const task = activity.querySelector('.activity-task');
-        expect(question).toBeTruthy();
-        expect(activity.querySelectorAll('.pilot-question-context')).toHaveLength(1);
-        expect(within(question).getByText('지금 이어갈 질문은 무엇일까?')).toBeTruthy();
-        expect(routine).toBeTruthy();
-        expect(task).toBeTruthy();
-        expect(question.compareDocumentPosition(routine) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-        expect(routine.compareDocumentPosition(task) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-        expect(task.closest('details:not([open])')).toBeNull();
-        if (index === 1) expect(routine.closest('details').open).toBe(false);
-        else expect(routine.dataset.default).toBe('true');
-        expect(screen.queryByText('더 살펴보기(선택)')).toBeNull();
-        expect(within(task).getByRole('heading', { name: '자료 비교' })).toBeTruthy();
-        cleanup();
-      }
-    }
+    const activity = document.querySelector('.activity');
+    const question = activity.querySelector('.selected-question-context');
+    const routine = activity.querySelector('.routine-card[data-slot="inquiry"]');
+    const task = activity.querySelector('.activity-task');
+    expect(question).toBeTruthy();
+    expect(activity.querySelectorAll('.selected-question-context')).toHaveLength(1);
+    expect(within(question).getByText('지금 이어갈 질문은 무엇일까?')).toBeTruthy();
+    expect(routine).toBeTruthy();
+    expect(routine.dataset.default).toBe('true');
+    expect(task).toBeTruthy();
+    expect(question.compareDocumentPosition(routine) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(routine.compareDocumentPosition(task) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(task.closest('details:not([open])')).toBeNull();
+    expect(within(task).getByRole('heading', { name: '자료 비교' })).toBeTruthy();
   });
 
   it('marks fictional activity evidence and displays its source label', () => {
     const lessonId = 'lesson-01-01-2';
-    const { book, unit, lesson, storage } = pilotFixture({ recordPatch: {
+    const { book, unit, lesson, storage } = flowFixture({ recordPatch: {
       activityState: { [lessonId]: { notes: { 'trade-map': '가상 활동에서 살핀 내용' } } },
     } });
     lesson.activity.fictional = true;
@@ -139,9 +132,9 @@ describe('question-based pilot routines', () => {
     expect(document.querySelector('.evidence-list').textContent).toContain('가상 상황 활동');
   });
 
-  it('shows the short closing routine expanded in every pilot lesson', () => {
-    for (const unitId of ['01-01', '03-01']) {
-      renderPilot({ unitId, index: 2 });
+  it('shows the short closing routine expanded in every lesson', () => {
+    for (const unitId of ['01-01', '03-01', '02-03']) {
+      renderFlow({ unitId, index: 2 });
 
       expect(document.querySelector('details.routine-card[data-slot="closing"]')).toBeNull();
       expect(document.querySelector('.routine-card[data-slot="closing"][data-default="true"]')).toBeTruthy();
@@ -153,7 +146,7 @@ describe('question-based pilot routines', () => {
     const lessonId = 'lesson-01-01-2';
     const routineAnswer = '주장 루틴의 학생 응답';
     const activityAnswer = '활동 칸에 쓴 학생 응답';
-    const { storage } = renderPilot({ recordPatch: {
+    const { storage } = renderFlow({ recordPatch: {
       routineState: { [lessonId]: { inquiry: { claim: routineAnswer } } },
       activityState: { [lessonId]: { notes: { 'trade-map': activityAnswer } } },
     } });
@@ -187,7 +180,7 @@ describe('question-based pilot routines', () => {
   it('drops the loaded answer source reference when the student edits its text', () => {
     const lessonId = 'lesson-01-01-2';
     const activityAnswer = '활동 칸에 쓴 학생 응답';
-    const { storage } = renderPilot({ recordPatch: {
+    const { storage } = renderFlow({ recordPatch: {
       activityState: { [lessonId]: { notes: { 'trade-map': activityAnswer } } },
     } });
 
@@ -202,10 +195,10 @@ describe('question-based pilot routines', () => {
     expect(saved(storage).evidence[0]).not.toHaveProperty('sourceRef');
   });
 
-  it('keeps non-pilot headings, routine cards, and activities in their existing open layout', () => {
-    const { book, unit, lesson, storage } = pilotFixture({ unitId: '02-01', index: 2 });
+  it('uses the question-centered activity heading and preserves the expanded core task on every unit', () => {
+    const { book, unit, lesson, storage } = flowFixture({ unitId: '02-01', index: 2 });
     render(lessonContents({ book, unit, lesson, storage }));
-    expect(screen.getByRole('heading', { name: '탐구하기' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: '내 질문으로 자료 읽기' })).toBeTruthy();
     expect(document.querySelector('.routine-card[data-slot="inquiry"]')).toBeTruthy();
     expect(document.querySelector('.activity .activity-task')).toBeTruthy();
     expect(within(document.querySelector('.activity .activity-task')).getByRole('heading', { name: '자료 비교' })).toBeTruthy();
@@ -213,8 +206,8 @@ describe('question-based pilot routines', () => {
   });
 });
 
-describe('pilot opening and closing labels', () => {
-  it('uses question-centered opening stage labels for pilot units', () => {
+describe('opening and closing labels', () => {
+  it('uses question-centered opening stage labels for every unit', () => {
     const book = makeBook();
     const unit = book.units[0];
     unit.opening.focus.step = { ...unit.opening.focus.step, type: 'text' };

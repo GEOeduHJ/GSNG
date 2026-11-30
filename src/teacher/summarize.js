@@ -6,7 +6,7 @@ const filled = (question) => Boolean(question?.text?.trim());
 
 /**
  * files: [{name, text}] → class summary for one unit. Nothing leaves memory.
- * Stable pilot IDs distinguish equal display names; legacy exports keep the most recent name match.
+ * Stable record IDs distinguish equal display names; legacy exports keep the most recent name match.
  */
 export function summarizeResults(files, unitId, concepts = {}) {
   const skipped = [];

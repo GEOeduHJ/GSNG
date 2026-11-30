@@ -69,16 +69,13 @@ describe('UnitOpening', () => {
     expect(saved(storage).questions[0]).toMatchObject({ origin: 'external-ai', initialText: '외부 AI에서 떠올린 질문' });
   });
 
-  it('keeps non-pilot question records on their existing shape', () => {
+  it('records first wording and student-reported origin for every unit', () => {
     const { storage } = renderOpening({ book: bookWithSecondUnit(), unitIndex: 1 });
     fireEvent.click(screen.getByRole('button', { name: '선생님 안내에 따라 시작' }));
     fireEvent.change(screen.getByLabelText('질문 1'), { target: { value: '기존 단원의 질문' } });
     fireEvent.click(screen.getByRole('button', { name: '다음 단계' }));
     const question = saved(storage, '01-02').questions[0];
-    expect(question.text).toBe('기존 단원의 질문');
-    expect(question).not.toHaveProperty('initialText');
-    expect(question).not.toHaveProperty('origin');
-    expect(question).not.toHaveProperty('revisions');
+    expect(question).toMatchObject({ text: '기존 단원의 질문', initialText: '기존 단원의 질문', origin: 'student', revisions: [] });
   });
 
   it('requires classifying and changing a question before prioritizing', () => {
@@ -116,7 +113,7 @@ describe('UnitOpening', () => {
     expect(screen.getByRole('link', { name: /절 1/ }).getAttribute('href')).toBe('#/u/01-01/l/1');
   });
 
-  it('reveals carried-over questions and the external AI link only after question production', () => {
+  it('reveals carried-over questions after production but waits for the external AI conditions', () => {
     const previous = { ...emptyUnitRecord('01-01'), questions: [{ id: 'p1', text: '지난 질문', classification: '', convertedType: '', convertedText: '', selectedVersion: 'original', selected: true, conceptTags: [] }] };
     const storage = memoryStorage({ [STORAGE_KEY_V4]: JSON.stringify({ version: 4, units: { '01-01': previous } }) });
     renderOpening({ storage, book: bookWithSecondUnit(), unitIndex: 1 });
@@ -127,10 +124,10 @@ describe('UnitOpening', () => {
     expect(screen.queryByText('지난 질문')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '다음 단계' }));
     expect(screen.getByText('지난 질문')).toBeTruthy();
-    expect(screen.getByRole('link', { name: /외부 AI/ })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: /외부 AI/ })).toBeNull();
   });
 
-  it('gates pilot external AI on completed prioritization and a current selection with a reason', () => {
+  it('gates external AI for every unit on completed prioritization, a current selection, and a reason', () => {
     const record = {
       ...emptyUnitRecord('01-01'),
       questions: [{ id: 'q1', text: '무역은 왜 늘었을까', classification: '열린', convertedType: '닫힌', convertedText: '무역은 늘었을까', selectedVersion: 'original', selected: false, conceptTags: [] }],
@@ -168,14 +165,24 @@ describe('UnitOpening', () => {
     });
   });
 
-  it('requires a saved priority snapshot before showing the pilot external AI link', () => {
+  it('requires the saved prioritization snapshot on a unit outside the former examples', () => {
+    const question = { id: 'q1', text: '종교 분포는 왜 다를까?', selected: true, selectedVersion: 'original', conceptTags: [] };
+    const record = { ...emptyUnitRecord('02-03'), questions: [question], priorityReason: '자료를 비교해 볼 수 있어서', stageTimes: { produce: 't', prioritize: 't' } };
+    expect(canOpenExternalAI(record)).toBe(false);
+    expect(canOpenExternalAI({
+      ...record,
+      prioritySnapshot: { questions: [{ questionId: 'q1', text: question.text }], reason: record.priorityReason, createdAt: '2026-11-28T09:00:00.000Z' },
+    })).toBe(true);
+  });
+
+  it('requires a saved priority snapshot before showing the external AI link', () => {
     const question = { id: 'q1', text: '무역은 왜 늘었을까?', selected: true, selectedVersion: 'original', conceptTags: [] };
     const legacy = {
       ...emptyUnitRecord('01-01'), questions: [question], priorityReason: '자료로 답할 수 있어서', stageTimes: { prioritize: 't' },
     };
 
-    expect(canOpenExternalAI('01-01', legacy)).toBe(false);
-    expect(canOpenExternalAI('01-01', {
+    expect(canOpenExternalAI(legacy)).toBe(false);
+    expect(canOpenExternalAI({
       ...legacy,
       prioritySnapshot: { questions: [{ questionId: 'q1', text: question.text }], reason: '자료로 답할 수 있어서', createdAt: '2026-11-28T09:00:00.000Z' },
     })).toBe(true);

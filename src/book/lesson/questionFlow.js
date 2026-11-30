@@ -1,4 +1,3 @@
-import { isPilotUnit } from '../../storage/unitRecords.js';
 import { routineForSlot } from '../../content-loader/routines.js';
 
 const DEFAULT_COMPARE_FIELDS = [
@@ -8,13 +7,12 @@ const DEFAULT_COMPARE_FIELDS = [
 ];
 const ROUTINE_SLOT_LABELS = { opener: '생각 열기', inquiry: '탐구하기', closing: '정리' };
 
-export function isDefaultPilotRoutine(unitId, lesson, slot) {
-  if (!isPilotUnit(unitId)) return false;
-  return slot === 'closing' || (lesson.index === 1 && slot === 'opener') || ((lesson.index === 2 || lesson.index === 3) && slot === 'inquiry');
+export function isDefaultRoutine(lesson, slot) {
+  return slot === 'closing' || (lesson.index === 1 && slot === 'opener') || (lesson.index >= 2 && slot === 'inquiry');
 }
 
 /** Collect only actual student answers; static prompts and configuration labels are never sources. */
-export function pilotAnswerSources(record, lesson, book) {
+export function lessonAnswerSources(record, lesson, book) {
   const sources = [];
   const lessonId = lesson.id;
   const routineAnswers = record.routineState?.[lessonId] ?? {};

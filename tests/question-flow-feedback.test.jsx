@@ -33,19 +33,20 @@ function feedback(overrides = {}) {
   };
 }
 
-function renderStudent(record) {
+function renderStudent(record, unitId = '01-01') {
   const book = makeBook();
-  const savedRecord = { ...emptyUnitRecord('01-01'), ...record };
+  book.units = [{ ...book.units[0], id: unitId }];
+  const savedRecord = { ...emptyUnitRecord(unitId), ...record };
   if (!Object.prototype.hasOwnProperty.call(record, 'stageTimes')) savedRecord.stageTimes = { export: '2026-11-28T08:00:00.000Z' };
-  const storage = memoryStorage({ [STORAGE_KEY_V4]: JSON.stringify({ version: 4, units: { '01-01': savedRecord } }) });
+  const storage = memoryStorage({ [STORAGE_KEY_V4]: JSON.stringify({ version: 4, units: { [unitId]: savedRecord } }) });
   const view = render(<BookProvider book={book} storage={storage}><UnitClosing unit={book.units[0]} /></BookProvider>);
   return { storage, savedRecord, ...view };
 }
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe('pilot teacher feedback', () => {
-  it('keeps same-name pilot students separate by recordId', () => {
+describe('teacher feedback file round trip', () => {
+  it('keeps same-name students separate by recordId', () => {
     const summary = summarizeResults([result('record-a'), result('record-b')], unit.id);
 
     expect(summary.students).toHaveLength(2);
@@ -217,13 +218,13 @@ describe('pilot teacher feedback', () => {
     expect(document.body.textContent).not.toContain('record-b');
   });
 
-  it('shows four pilot activity answer labels from lesson configuration', async () => {
+  it('shows four activity answer labels from lesson configuration', async () => {
     const book = makeBook({ moduleLesson: true });
-    const pilotUnit = book.units[0];
-    pilotUnit.lessons[0].activity = { template: 'layer-compare', config: { fields: [{ id: 'same', label: '두 자료에서 같은 점' }] } };
-    pilotUnit.lessons[1].activity = { template: 'decision-matrix', config: { options: [{ id: 'a', label: '교통 개선' }], criteria: [{ id: 'cost', label: '비용' }] } };
-    pilotUnit.lessons[2].activity = { template: 'evidence-sort', config: { items: [{ id: 'growth', text: '세계 인구 증가' }], categories: [{ id: 'interpretation', label: '자료 해석' }] } };
-    pilotUnit.lessons.push({ ...pilotUnit.lessons[2], id: 'lesson-01-01-4', index: 4, title: '절 4 제목', activity: { template: 'civic-hearing', fictional: true, config: { actors: [{ id: 'residents', label: '주민', place: '지역' }], levels: [{ id: 'local', label: '지역 수준', action: '지역 협의' }] } } });
+    const unitToInspect = book.units[0];
+    unitToInspect.lessons[0].activity = { template: 'layer-compare', config: { fields: [{ id: 'same', label: '두 자료에서 같은 점' }] } };
+    unitToInspect.lessons[1].activity = { template: 'decision-matrix', config: { options: [{ id: 'a', label: '교통 개선' }], criteria: [{ id: 'cost', label: '비용' }] } };
+    unitToInspect.lessons[2].activity = { template: 'evidence-sort', config: { items: [{ id: 'growth', text: '세계 인구 증가' }], categories: [{ id: 'interpretation', label: '자료 해석' }] } };
+    unitToInspect.lessons.push({ ...unitToInspect.lessons[2], id: 'lesson-01-01-4', index: 4, title: '절 4 제목', activity: { template: 'civic-hearing', fictional: true, config: { actors: [{ id: 'residents', label: '주민', place: '지역' }], levels: [{ id: 'local', label: '지역 수준', action: '지역 협의' }] } } });
     const student = {
       ...emptyUnitRecord(unit.id), recordId: 'record-a', displayName: '7번',
       activityState: {
@@ -235,7 +236,7 @@ describe('pilot teacher feedback', () => {
     };
     const storage = memoryStorage();
     render(<BookProvider book={book} storage={storage}><TeacherPage unitId="01-01" /></BookProvider>);
-    const text = JSON.stringify(buildResultFile(student, pilotUnit));
+    const text = JSON.stringify(buildResultFile(student, unitToInspect));
     fireEvent.change(screen.getByLabelText('결과 파일 고르기'), { target: { files: [new File([text], 'activities.json', { type: 'application/json' })] } });
     await screen.findByText('7번');
     fireEvent.click(screen.getByText('7번'));
@@ -269,6 +270,21 @@ describe('pilot teacher feedback', () => {
     expect(imported.questions[0].text).toBe(question.text);
     expect(imported.questions[0].revisions).toBeUndefined();
     expect(imported.explanation).toMatchObject(explanation);
+    expect(imported.teacherFeedbacks).toHaveLength(1);
+  });
+
+  it('imports a matching teacher feedback file on a unit outside the former examples', async () => {
+    const student = {
+      ...emptyUnitRecord('02-03'), recordId: 'record-02-03', questions: [question], explanation,
+      stageTimes: { export: '2026-11-28T08:00:00.000Z' },
+    };
+    const { storage } = renderStudent(student, '02-03');
+    const file = feedback({ unitId: '02-03', recordId: 'record-02-03' });
+    fireEvent.change(screen.getByLabelText('교사 피드백 파일 고르기'), { target: { files: [new File([JSON.stringify(file)], 'feedback-02-03.json', { type: 'application/json' })] } });
+
+    expect(await screen.findByText('교사 피드백 파일을 가져왔습니다. 원래 질문과 설명은 자동으로 바뀌지 않습니다.')).toBeTruthy();
+    const imported = JSON.parse(storage.data[STORAGE_KEY_V4]).units['02-03'];
+    expect(imported.recordId).toBe('record-02-03');
     expect(imported.teacherFeedbacks).toHaveLength(1);
   });
 

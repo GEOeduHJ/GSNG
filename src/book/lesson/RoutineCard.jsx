@@ -1,7 +1,6 @@
 import { useUnitRecord } from '../BookContext.jsx';
 import { newQuestion, questionText, selectedQuestions } from '../qft/questions.js';
-import { isPilotUnit } from '../../storage/unitRecords.js';
-import { isDefaultPilotRoutine } from './pilotRoutines.js';
+import { isDefaultRoutine } from './questionFlow.js';
 
 function RoutineFields({ routine, lesson, slot, answers, setAnswers, send, record }) {
   const inList = (questions, text) => (questions ?? []).some((question) => String(question?.text ?? '').trim() === text);
@@ -36,8 +35,8 @@ function RoutineFields({ routine, lesson, slot, answers, setAnswers, send, recor
 export function SelectedQuestionContext({ record }) {
   const questions = selectedQuestions(record);
   return (
-    <aside className="pilot-question-context" aria-label="현재 선택한 질문">
-      <p className="pilot-question-label">현재 선택한 질문</p>
+    <aside className="selected-question-context" aria-label="현재 선택한 질문">
+      <p className="selected-question-label">현재 선택한 질문</p>
       {questions.length ? <ul>{questions.map((question) => <li key={question.id}>{questionText(question)}</li>)}</ul> : <p className="hint">여는 쪽에서 이어갈 질문을 고르면 여기에 표시됩니다.</p>}
     </aside>
   );
@@ -51,8 +50,7 @@ export function SelectedQuestionContext({ record }) {
 export default function RoutineCard({ unit, lesson, slot, routine, showQuestionContext = true }) {
   const [record, update] = useUnitRecord(unit.id);
   if (!routine) return null;
-  const pilot = isPilotUnit(unit.id);
-  const defaultRoutine = pilot && isDefaultPilotRoutine(unit.id, lesson, slot);
+  const defaultRoutine = isDefaultRoutine(lesson, slot);
   const answers = record.routineState?.[lesson.id]?.[slot] ?? {};
   const setAnswers = (patch) => update((current) => {
     const byLesson = current.routineState?.[lesson.id] ?? {};
@@ -65,7 +63,7 @@ export default function RoutineCard({ unit, lesson, slot, routine, showQuestionC
       const byLesson = current.routineState?.[lesson.id] ?? {};
       return {
         ...current,
-        questions: [...current.questions, newQuestion(text, { fromLessonId: lesson.id, origin: 'routine', trackHistory: isPilotUnit(unit.id) })],
+        questions: [...current.questions, newQuestion(text, { fromLessonId: lesson.id, origin: 'routine' })],
         routineState: { ...current.routineState, [lesson.id]: { ...byLesson, [slot]: { ...(byLesson[slot] ?? {}), sent: text } } },
       };
     });
@@ -73,7 +71,7 @@ export default function RoutineCard({ unit, lesson, slot, routine, showQuestionC
   const fields = <RoutineFields routine={routine} lesson={lesson} slot={slot} answers={answers} setAnswers={setAnswers} send={send} record={record} />;
   const title = <h3>생각 루틴 · {routine.name}({routine.nameKo})</h3>;
 
-  if (pilot && !defaultRoutine) {
+  if (!defaultRoutine) {
     return (
       <details className="routine-card routine-card-choice" data-slot={slot} data-default="false">
         <summary>선택 생각 루틴 · {routine.nameKo}</summary>
@@ -84,7 +82,7 @@ export default function RoutineCard({ unit, lesson, slot, routine, showQuestionC
   }
 
   return (
-    <section className="routine-card" data-slot={slot} data-default={pilot ? 'true' : undefined} aria-label={`생각 루틴 ${routine.name}`}>
+    <section className="routine-card" data-slot={slot} data-default="true" aria-label={`생각 루틴 ${routine.name}`}>
       {defaultRoutine && slot !== 'closing' && showQuestionContext && <SelectedQuestionContext record={record} />}
       {title}
       {fields}

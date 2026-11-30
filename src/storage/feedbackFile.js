@@ -1,4 +1,3 @@
-import { isPilotUnit } from './unitRecords.js';
 import { resultFileName } from './resultFile.js';
 
 export const FEEDBACK_SCHEMA = 'gsng-teacher-feedback';
@@ -45,7 +44,7 @@ function validSnapshot(snapshot) {
 }
 
 function hasValidShape(value) {
-  if (!nonBlankString(value.feedbackId) || !nonBlankString(value.recordId) || !isPilotUnit(value.unitId)) return false;
+  if (!nonBlankString(value.feedbackId) || !nonBlankString(value.recordId) || !nonBlankString(value.unitId)) return false;
   if (!nonBlankString(value.createdAt) || !Number.isFinite(Date.parse(value.createdAt))) return false;
   if (!Array.isArray(value.comments) || value.comments.length === 0) return false;
   const questionIds = validSnapshot(value.sourceSnapshot);
@@ -71,7 +70,7 @@ export function parseFeedbackFile(text) {
 /** Build a separate teacher-feedback file from a v1 student result. */
 export function buildFeedbackFile(student, unitId, comments, now = new Date()) {
   const recordId = typeof student?.recordId === 'string' ? student.recordId.trim() : '';
-  if (!isPilotUnit(unitId) || !recordId || !Array.isArray(student?.questions)) return null;
+  if (!nonBlankString(unitId) || !recordId || !Array.isArray(student?.questions)) return null;
   const questions = student.questions.filter((question) => nonBlankString(question?.id) && nonBlankString(question?.text));
   const questionIds = new Set(questions.map((question) => question.id));
   const safeComments = [];
@@ -107,7 +106,7 @@ export function buildFeedbackFile(student, unitId, comments, now = new Date()) {
 }
 
 export function validateFeedbackTarget(record, feedback, unitId) {
-  if (!feedback || feedback.unitId !== unitId || !isPilotUnit(unitId)) return { ok: false, reason: 'other-unit' };
+  if (!feedback || feedback.unitId !== unitId) return { ok: false, reason: 'other-unit' };
   if (!record?.recordId || feedback.recordId !== record.recordId) return { ok: false, reason: 'other-record' };
   const existing = Array.isArray(record.teacherFeedbacks) ? record.teacherFeedbacks : [];
   const responses = Array.isArray(record.feedbackResponses) ? record.feedbackResponses : [];

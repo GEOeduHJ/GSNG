@@ -56,9 +56,10 @@ describe('book shell', () => {
     expect(screen.getByText(/원래 다섯 질문 가운데 넷만 썼다/)).toBeTruthy();
   });
 
-  it('explains pilot file privacy, deletion, research use, and the lower bound of AI-open logs', () => {
+  it('explains the question-flow feedback process, privacy, deletion, and research use', () => {
     renderAt('#/help');
     const helpText = document.querySelector('.help-page').textContent;
+    expect(screen.getByRole('heading', { name: '질문 기반 수업 흐름과 피드백' })).toBeTruthy();
     expect(helpText).toMatch(/실명 대신.*별칭/);
     expect(helpText).toMatch(/결과 파일에는 질문 이력과 외부 AI 링크를 연 시각/);
     expect(helpText).toMatch(/교사 피드백 파일에는 질문.*코멘트/);

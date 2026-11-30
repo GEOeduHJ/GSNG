@@ -65,13 +65,20 @@ describe('I1: lesson state does not leak across lessons', () => {
 });
 
 describe('I2: external AI and carry-over open only after question production', () => {
-  it('stays hidden while producing and appears once production is done', () => {
+  it('stays hidden until prioritization has a saved selection and reason', () => {
     vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('offline'))));
     const book = makeBook();
     const unit = { ...book.units[0], id: '02-01' };
     render(<BookProvider book={book} storage={memoryStorage()}><UnitOpening unit={unit} /></BookProvider>);
     fireEvent.click(screen.getByRole('button', { name: '선생님 안내에 따라 시작' }));
     fireEvent.change(screen.getByLabelText('질문 1'), { target: { value: '새 질문' } });
+    expect(screen.queryByRole('link', { name: /외부 AI/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '다음 단계' }));
+    fireEvent.click(screen.getByLabelText('닫힌 질문'));
+    fireEvent.change(screen.getByLabelText('열린 질문으로 바꾸기'), { target: { value: '자료를 살펴보면 무엇을 알 수 있을까?' } });
+    fireEvent.click(screen.getByRole('button', { name: '다음 단계' }));
+    fireEvent.click(screen.getByLabelText('새 질문'));
+    fireEvent.change(screen.getByLabelText('이 질문들을 고른 까닭'), { target: { value: '자료를 보고 답할 수 있기 때문이다.' } });
     expect(screen.queryByRole('link', { name: /외부 AI/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '다음 단계' }));
     expect(screen.getByRole('link', { name: /외부 AI/ })).toBeTruthy();
@@ -167,8 +174,7 @@ describe('deferred minors fixed during unit II', () => {
 
   it('lets the student clear the revised question', async () => {
     const { default: UnitClosing } = await import('../src/book/close/UnitClosing.jsx');
-    const q = { id: 'q1', text: '처음 질문', classification: '열린', convertedType: '', convertedText: '', selectedVersion: 'original', selected: true, conceptTags: [] };
-    const storage = memoryStorage({ [STORAGE_KEY_V4]: JSON.stringify({ version: 4, units: { '02-01': { ...emptyUnitRecord('02-01'), questions: [q], explanation: { questionId: 'q1', claim: '주장', reasoning: '설명', evidenceIds: ['e'] }, stageTimes: { explain: 't' } } } }) });
+    const storage = memoryStorage({ [STORAGE_KEY_V4]: JSON.stringify({ version: 4, units: { '02-01': { ...emptyUnitRecord('02-01'), revisedQuestion: '처음 질문', stageTimes: { explain: 't' } } } }) });
     const book = makeBook();
     const unit = { ...book.units[0], id: '02-01' };
     render(<BookProvider book={book} storage={storage}><UnitClosing unit={unit} /></BookProvider>);

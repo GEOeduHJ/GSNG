@@ -4,9 +4,8 @@ import { questionText } from '../book/qft/questions.js';
 import { SKIP_REASONS, summarizeResults } from './summarize.js';
 import TeacherGuide from './TeacherGuide.jsx';
 import { routineForSlot } from '../content-loader/routines.js';
-import { isPilotUnit } from '../storage/unitRecords.js';
 import { buildFeedbackFile, feedbackFileName } from '../storage/feedbackFile.js';
-import { pilotAnswerSources } from '../book/lesson/pilotRoutines.js';
+import { lessonAnswerSources } from '../book/lesson/questionFlow.js';
 
 function readFile(file) {
   if (typeof file.text === 'function') return file.text();
@@ -20,7 +19,7 @@ function readFile(file) {
 
 function ActivityAnswers({ student, unit, book }) {
   const record = { ...student, routineState: student.routineResponses };
-  const answers = (unit?.lessons ?? []).flatMap((lesson) => pilotAnswerSources(record, lesson, book)
+  const answers = (unit?.lessons ?? []).flatMap((lesson) => lessonAnswerSources(record, lesson, book)
     .filter((source) => source.sourceRef.kind === 'activity' || source.sourceRef.kind === 'fictional')
     .map((source) => ({ lessonTitle: lesson.title, ...source })));
   return (
@@ -180,7 +179,7 @@ function FeedbackReadback({ student }) {
   );
 }
 
-function StudentDetail({ student, unit, pilot }) {
+function StudentDetail({ student, unit }) {
   const { book } = useBook();
   const questions = (student.questions ?? []).filter((q) => q.text?.trim());
   const evidence = student.evidence ?? [];
@@ -197,14 +196,14 @@ function StudentDetail({ student, unit, pilot }) {
       <p>{explained ? `질문: ${questionText(explained)}` : ''}</p>
       <p>주장: {student.explanation?.claim || '—'}</p>
       <p>설명: {student.explanation?.reasoning || '—'}</p>
-      {pilot && <FeedbackReadback student={student} />}
+      <FeedbackReadback student={student} />
       <h3>다듬은 질문</h3><p>{student.revisedQuestion || '—'}</p>
       <h3>새 사례 적용</h3><p>{student.transferResponse || '—'}</p>
       <h3>돌아보기</h3><p>{student.reflection || '—'}</p>
       <h3>생각 루틴</h3>
       <RoutineAnswers student={student} unit={unit} book={book} />
-      {pilot && <ActivityAnswers student={student} unit={unit} book={book} />}
-      {pilot && <FeedbackComposer student={student} unitId={unit?.id} />}
+      <ActivityAnswers student={student} unit={unit} book={book} />
+      <FeedbackComposer student={student} unitId={unit?.id} />
     </details>
   );
 }
@@ -249,7 +248,7 @@ function Collect({ unitId, unit, concepts }) {
         <h3>학생들이 고른 질문</h3>
         <ul>{summary.priorityQuestions.map((item, index) => <li key={index}>{item.text} <span className="hint">— {item.displayName}</span></li>)}</ul>
         <h3>학생별 흐름</h3>
-        {summary.students.map((student) => <StudentDetail key={student.recordId ? `record:${student.recordId}` : `legacy:${student.fileName}`} student={student} unit={unit} pilot={isPilotUnit(unitId)} />)}
+        {summary.students.map((student) => <StudentDetail key={student.recordId ? `record:${student.recordId}` : `legacy:${student.fileName}`} student={student} unit={unit} />)}
         {summary.skipped.length > 0 && <>
           <h3>읽지 않은 파일</h3>
           <ul>{summary.skipped.map((item, index) => <li key={index}>{item.name} — {SKIP_REASONS[item.reason] ?? item.reason}</li>)}</ul>

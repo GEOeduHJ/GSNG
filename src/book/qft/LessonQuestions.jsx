@@ -5,8 +5,7 @@ import { routes } from '../router.js';
 import { lessonBornQuestions, newQuestion, questionText, selectedQuestions } from './questions.js';
 import RoutineCard from '../lesson/RoutineCard.jsx';
 import { routineForSlot } from '../../content-loader/routines.js';
-import { isPilotUnit } from '../../storage/unitRecords.js';
-import { pilotAnswerSources } from '../lesson/pilotRoutines.js';
+import { lessonAnswerSources } from '../lesson/questionFlow.js';
 
 export function relatedQuestions(record, lesson, concepts) {
   const lessonConcepts = new Set([...(lesson.keyTerms ?? []), ...lesson.steps.flatMap((step) => step.concepts ?? [])]
@@ -44,8 +43,7 @@ const LessonQuestions = forwardRef(function LessonQuestions({ unit, lesson, sele
   const chosen = shown.some((question) => question.id === questionId) ? questionId : '';
   const canAttach = Boolean(chosen) && note.trim().length >= 4;
   const attached = record.evidence.filter((item) => item.lessonId === lesson.id);
-  const pilot = isPilotUnit(unit.id);
-  const answerSources = pilot ? pilotAnswerSources(record, lesson, book) : [];
+  const answerSources = lessonAnswerSources(record, lesson, book);
   const selectedAnswerSource = answerSources.find((source) => source.id === answerSourceId);
 
   function loadAnswerSource() {
@@ -67,7 +65,7 @@ const LessonQuestions = forwardRef(function LessonQuestions({ unit, lesson, sele
 
   function addQuestion() {
     if (!canAdd) return;
-    update((current) => ({ ...current, questions: [...current.questions, newQuestion(newText.trim(), { fromLessonId: lesson.id, trackHistory: isPilotUnit(unit.id) })] }));
+    update((current) => ({ ...current, questions: [...current.questions, newQuestion(newText.trim(), { fromLessonId: lesson.id })] }));
     setNewText('');
   }
 
@@ -97,15 +95,15 @@ const LessonQuestions = forwardRef(function LessonQuestions({ unit, lesson, sele
           {dataSteps.map((step) => <option key={step.id} value={step.id}>{step.caption}</option>)}
         </select>
       </>}
-      {pilot && <div className="answer-reuse">
+      <div className="answer-reuse">
         <label htmlFor={`answer-source-${lesson.id}`}>불러올 응답</label>
         <select id={`answer-source-${lesson.id}`} value={answerSourceId} onChange={(event) => setAnswerSourceId(event.target.value)}>
           <option value="">응답을 선택하세요</option>
           {answerSources.map((source) => <option key={source.id} value={source.id}>{source.label}</option>)}
         </select>
         <button type="button" className="button secondary" disabled={!selectedAnswerSource} onClick={loadAnswerSource}>응답을 초안에 불러오기</button>
-      </div>}
-      <label htmlFor={`evidence-note-${lesson.id}`}>{pilot ? '근거 초안 · 자료에서 찾은 것' : '이 자료에서 찾은 근거'}</label>
+      </div>
+      <label htmlFor={`evidence-note-${lesson.id}`}>근거 초안 · 자료에서 찾은 것</label>
       <textarea id={`evidence-note-${lesson.id}`} rows="2" value={note} onChange={(event) => {
         const next = event.target.value;
         setNote(next);

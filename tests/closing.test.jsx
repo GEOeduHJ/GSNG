@@ -9,14 +9,16 @@ import { makeBook, memoryStorage, throwingStorage } from './fixtures/book.js';
 const question = { id: 'q1', text: '무역은 왜 늘었을까', classification: '열린', convertedType: '닫힌', convertedText: '', selectedVersion: 'original', selected: true, conceptTags: ['interdependence'] };
 const evidence = { id: 'e1', questionId: 'q1', lessonId: 'lesson-01-01-1', stepId: 'l1s2', note: '무역 비중이 높아졌다' };
 
-function renderClosing(record, storage) {
-  const store = storage ?? memoryStorage(record ? { [STORAGE_KEY_V4]: JSON.stringify({ version: 4, units: { '01-01': record } }) } : {});
+function renderClosing(record, storage, unitId = '01-01') {
+  const store = storage ?? memoryStorage(record ? { [STORAGE_KEY_V4]: JSON.stringify({ version: 4, units: { [unitId]: record } }) } : {});
   const book = makeBook();
-  render(<BookProvider book={book} storage={store}><UnitClosing unit={book.units[0]} /></BookProvider>);
+  const unit = { ...book.units[0], id: unitId };
+  book.units = [unit];
+  render(<BookProvider book={book} storage={store}><UnitClosing unit={unit} /></BookProvider>);
   return store;
 }
 
-const saved = (storage) => JSON.parse(storage.data[STORAGE_KEY_V4]).units['01-01'];
+const saved = (storage, unitId = '01-01') => JSON.parse(storage.data[STORAGE_KEY_V4]).units[unitId];
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -104,13 +106,13 @@ describe('UnitClosing', () => {
     });
   });
 
-  it('includes and persists a record id on the first export of a legacy pilot record', () => {
+  it('includes and persists a record id on the first export of a legacy record from any unit', () => {
     let blob;
-    vi.stubGlobal('URL', { ...URL, createObjectURL: vi.fn((value) => { blob = value; return 'blob:legacy-pilot'; }), revokeObjectURL: vi.fn() });
+    vi.stubGlobal('URL', { ...URL, createObjectURL: vi.fn((value) => { blob = value; return 'blob:legacy-record'; }), revokeObjectURL: vi.fn() });
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    const legacy = { ...emptyUnitRecord('01-01'), displayName: '7번' };
-    const storage = memoryStorage({ [STORAGE_KEY_V4]: JSON.stringify({ version: 4, units: { '01-01': legacy } }) });
-    renderClosing(legacy, storage);
+    const legacy = { ...emptyUnitRecord('02-03'), displayName: '7번' };
+    const storage = memoryStorage({ [STORAGE_KEY_V4]: JSON.stringify({ version: 4, units: { '02-03': legacy } }) });
+    renderClosing(legacy, storage, '02-03');
 
     fireEvent.click(screen.getByRole('button', { name: /결과 파일/ }));
     fireEvent.click(screen.getByRole('button', { name: '결과 파일 내보내기' }));
@@ -119,7 +121,7 @@ describe('UnitClosing', () => {
       const parsed = parseResultFile(text);
       expect(parsed.ok).toBe(true);
       expect(parsed.value.recordId).toBeTruthy();
-      expect(saved(storage).recordId).toBe(parsed.value.recordId);
+      expect(saved(storage, '02-03').recordId).toBe(parsed.value.recordId);
     });
   });
 
@@ -169,7 +171,7 @@ describe('UnitClosing', () => {
     expect(saved(storage).questions[0].revisions[1]).not.toHaveProperty('feedbackIds');
   });
 
-  it('lets pilot students continue when the original question is long enough', () => {
+  it('lets students continue when the original question is long enough', () => {
     renderClosing({
       ...emptyUnitRecord('01-01'), questions: [question],
       explanation: { questionId: 'q1', claim: '주장 문장', reasoning: '설명 문장', evidenceIds: ['e1'] },
@@ -180,7 +182,7 @@ describe('UnitClosing', () => {
     expect(screen.getByRole('button', { name: '다음 단계' }).disabled).toBe(false);
   });
 
-  it('hides the pilot feedback importer until a result has been exported', () => {
+  it('shows the feedback importer after export for every unit', () => {
     const { unmount } = (() => {
       const book = makeBook();
       const storage = memoryStorage({ [STORAGE_KEY_V4]: JSON.stringify({ version: 4, units: { '01-01': emptyUnitRecord('01-01') } }) });
@@ -189,7 +191,7 @@ describe('UnitClosing', () => {
     expect(screen.queryByLabelText('교사 피드백 파일 고르기')).toBeNull();
     unmount();
 
-    renderClosing({ ...emptyUnitRecord('01-01'), stageTimes: { export: 't' } });
+    renderClosing({ ...emptyUnitRecord('02-03'), stageTimes: { export: 't' } }, undefined, '02-03');
     expect(screen.getByLabelText('교사 피드백 파일 고르기')).toBeTruthy();
   });
 

@@ -255,10 +255,10 @@ label { display: block; margin: 10px 0 4px; }
 .routine-step label { margin-top: 0; font-weight: 700; }
 .routine-step .hint { margin: 0 0 4px; }
 .routine-step .row-actions { margin-top: 6px; }
-.pilot-question-context { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid var(--accent); background: #f5f7f4; }
-.pilot-question-context .pilot-question-label { margin: 0 0 4px; font-weight: 700; color: var(--accent); }
-.pilot-question-context ul { margin: 0; padding-left: 1.2em; }
-.pilot-question-context .hint { margin: 0; }
+.selected-question-context { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid var(--accent); background: #f5f7f4; }
+.selected-question-context .selected-question-label { margin: 0 0 4px; font-weight: 700; color: var(--accent); }
+.selected-question-context ul { margin: 0; padding-left: 1.2em; }
+.selected-question-context .hint { margin: 0; }
 .opener .routine-card { margin-bottom: 0; background: #fff; }
 .activity-task { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--rule); }
 .activity-extension { margin-top: 18px; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 4px; }

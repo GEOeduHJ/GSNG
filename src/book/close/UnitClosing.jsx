@@ -5,7 +5,7 @@ import { routes } from '../router.js';
 import DataStage from '../lesson/DataStage.jsx';
 import { QUESTION_ORIGINS, lessonBornQuestions, questionText, reviseQuestion, selectedQuestions } from '../qft/questions.js';
 import { buildResultFile, resultFileName } from '../../storage/resultFile.js';
-import { ensurePilotRecordId, isPilotUnit } from '../../storage/unitRecords.js';
+import { ensureRecordId } from '../../storage/unitRecords.js';
 import { resetExplanationRevisionBaseline, saveExplanationRevision } from '../../storage/feedbackFile.js';
 import TeacherFeedback from './TeacherFeedback.jsx';
 
@@ -27,8 +27,7 @@ const explanationSnapshot = (value = {}) => ({
 
 const ready = {
   explain: (r) => Boolean(r.explanation.questionId) && atLeast(r.explanation.claim) && (r.explanation.evidenceIds ?? []).length > 0 && atLeast(r.explanation.reasoning),
-  revise: (r, pilot) => {
-    if (!pilot) return atLeast(r.revisedQuestion);
+  revise: (r) => {
     const original = r.questions.find((question) => question.id === r.explanation.questionId);
     return atLeast(original ? questionText(original) : r.revisedQuestion);
   },
@@ -45,7 +44,7 @@ function maxStage(record) {
   return stage;
 }
 
-function Explain({ record, update, unit, pilot }) {
+function Explain({ record, update, unit }) {
   const revisionBaseline = useRef(record.pendingExplanationRevision?.before ?? null);
   const [revisionReason, setRevisionReason] = useState('');
   const [linkedFeedbackIds, setLinkedFeedbackIds] = useState([]);
@@ -53,7 +52,7 @@ function Explain({ record, update, unit, pilot }) {
   const explanation = { evidenceIds: [], ...record.explanation };
   const set = (patch) => update((current) => {
     let next = current;
-    if (pilot && revisionBaseline.current == null) {
+    if (revisionBaseline.current == null) {
       const before = explanationSnapshot(current.explanation);
       revisionBaseline.current = before;
       next = { ...current, pendingExplanationRevision: { before } };
@@ -112,7 +111,7 @@ function Explain({ record, update, unit, pilot }) {
       )}
       <label htmlFor="reasoning">근거와 주장을 잇는 설명</label>
       <textarea id="reasoning" rows="4" value={explanation.reasoning} onChange={(event) => set({ reasoning: event.target.value })} />
-      {pilot && record.stageTimes?.explain && <section className="explanation-revision-editor" aria-labelledby="explanation-revision-title">
+      {record.stageTimes?.explain && <section className="explanation-revision-editor" aria-labelledby="explanation-revision-title">
         <h3 id="explanation-revision-title">설명 수정 기록</h3>
         {questionFeedbacks.length > 0 && <fieldset>
           <legend>이 설명에 연결할 교사 피드백</legend>
@@ -139,7 +138,7 @@ function Explain({ record, update, unit, pilot }) {
   );
 }
 
-function Revise({ record, update, pilot }) {
+function Revise({ record, update }) {
   const [drafts, setDrafts] = useState({});
   const [reasons, setReasons] = useState({});
   const [sources, setSources] = useState({});
@@ -173,13 +172,13 @@ function Revise({ record, update, pilot }) {
   return (
     <div>
       <h2>질문 다시 다듬기</h2>
-      <p className="hint">{pilot ? '자료를 살펴본 지금' : '탐구를 마친 지금'}, 처음 질문을 더 정확하거나 더 깊게 고쳐 씁니다.</p>
-      {(!pilot || revisionTargets.length === 0) && <>
+      <p className="hint">자료를 살펴본 지금, 처음 질문을 더 정확하거나 더 깊게 고쳐 씁니다.</p>
+      {revisionTargets.length === 0 && <>
         <label htmlFor="revised">다듬은 질문</label>
         <textarea id="revised" rows="2" value={revisedQuestion} onChange={(event) => update((current) => ({ ...current, revisedQuestion: event.target.value }))} />
       </>}
-      {pilot && revisionTargets.length > 0 && revisedQuestion.trim() && <p className="hint">기존 마무리 질문: <span>{revisedQuestion}</span></p>}
-      {pilot && revisionTargets.length > 0 && <section className="question-revision-editor" aria-labelledby="question-revision-title">
+      {revisionTargets.length > 0 && revisedQuestion.trim() && <p className="hint">기존 마무리 질문: <span>{revisedQuestion}</span></p>}
+      {revisionTargets.length > 0 && <section className="question-revision-editor" aria-labelledby="question-revision-title">
         <h3 id="question-revision-title">질문별 수정 기록</h3>
         <p className="hint">문장, 수정 이유, 출처는 학생이 기록합니다. 저장을 누를 때만 이력에 추가되고 처음 질문은 그대로 보존됩니다.</p>
         {revisionTargets.map((question) => {
@@ -253,12 +252,11 @@ function Revise({ record, update, pilot }) {
       {born.length > 0 && (
         <section className="born-questions" aria-labelledby="born-title">
           <h3 id="born-title">학습하며 생긴 질문</h3>
-          <p className="hint">절을 마치며 적은 질문입니다.{pilot ? ' 질문별 수정 기록에서 문장을 다듬을 수 있습니다.' : ' 하나를 불러와 다듬을 수도 있습니다.'}</p>
+          <p className="hint">절을 마치며 적은 질문입니다. 질문별 수정 기록에서 문장을 다듬을 수 있습니다.</p>
           <ul className="question-list">
             {born.map((question) => (
               <li key={question.id}>
                 {questionText(question)}{' '}
-                {!pilot && <button type="button" className="text-button" aria-label={`불러오기: ${questionText(question)}`} onClick={() => update((current) => ({ ...current, revisedQuestion: questionText(question) }))}>불러오기</button>}
               </li>
             ))}
           </ul>
@@ -294,7 +292,7 @@ function Reflect({ record, update }) {
 function Export({ record, update, unit }) {
   const [done, setDone] = useState(false);
   function download() {
-    const exportedRecord = ensurePilotRecordId(unit.id, record);
+    const exportedRecord = ensureRecordId(record);
     const exportedAt = new Date();
     const file = buildResultFile(exportedRecord, unit, exportedAt);
     const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' });
@@ -307,7 +305,7 @@ function Export({ record, update, unit }) {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     update((current) => ({
-      ...(isPilotUnit(unit.id) ? resetExplanationRevisionBaseline(current) : current),
+      ...resetExplanationRevisionBaseline(current),
       ...(exportedRecord.recordId ? { recordId: exportedRecord.recordId } : {}),
       stageTimes: { ...current.stageTimes, export: exportedAt.toISOString() },
     }));
@@ -341,7 +339,7 @@ export default function UnitClosing({ unit }) {
   function complete(stageId) {
     update((rec) => {
       const completed = { ...rec, stageTimes: { ...rec.stageTimes, [stageId]: rec.stageTimes[stageId] ?? new Date().toISOString() } };
-      return stageId === 'explain' && isPilotUnit(unit.id) ? resetExplanationRevisionBaseline(completed) : completed;
+      return stageId === 'explain' ? resetExplanationRevisionBaseline(completed) : completed;
     });
     setView(CLOSING_STAGES.findIndex((item) => item.id === stageId) + 1);
   }
@@ -367,14 +365,14 @@ export default function UnitClosing({ unit }) {
           </li>
         ))}
       </ol>
-      {isPilotUnit(unit.id) && record.stageTimes?.export && <TeacherFeedback record={record} update={update} unit={unit} />}
-      {stage === 'explain' && <Explain record={record} update={update} unit={unit} pilot={isPilotUnit(unit.id)} />}
-      {stage === 'revise' && <Revise record={record} update={update} pilot={isPilotUnit(unit.id)} />}
+      {record.stageTimes?.export && <TeacherFeedback record={record} update={update} unit={unit} />}
+      {stage === 'explain' && <Explain record={record} update={update} unit={unit} />}
+      {stage === 'revise' && <Revise record={record} update={update} />}
       {stage === 'transfer' && <Transfer record={record} update={update} unit={unit} manifest={book.manifest} />}
       {stage === 'reflect' && <Reflect record={record} update={update} />}
       {stage === 'export' && <Export record={record} update={update} unit={unit} />}
       {stage !== 'export' && (
-        <p className="row-actions"><button type="button" className="button" disabled={!ready[stage](record, isPilotUnit(unit.id))} onClick={() => complete(stage)}>다음 단계</button></p>
+        <p className="row-actions"><button type="button" className="button" disabled={!ready[stage](record)} onClick={() => complete(stage)}>다음 단계</button></p>
       )}
     </>
   );

@@ -1,12 +1,9 @@
 export const STORAGE_KEY_V4 = 'gsng-textbook-v4';
 const V3_KEY = 'world-citizenship-geography-digital-textbook-v2';
-const PILOT_UNIT_IDS = new Set(['01-01', '03-01']);
 
-export const isPilotUnit = (unitId) => PILOT_UNIT_IDS.has(unitId);
-
-/** Create a name-independent stable identity at the first real pilot record update. */
-export function ensurePilotRecordId(unitId, record) {
-  if (!isPilotUnit(unitId) || record?.recordId) return record;
+/** Create a name-independent stable identity at the first real record update. */
+export function ensureRecordId(record) {
+  if (record?.recordId) return record;
   const recordId = globalThis.crypto?.randomUUID?.() ?? `record-${Date.now()}-${Math.random().toString(16).slice(2)}`;
   return { ...record, recordId };
 }
@@ -52,7 +49,8 @@ function toQuestion(question = {}) {
 
 function validFeedbackFileRecord(feedback) {
   if (!isPlainObject(feedback) || typeof feedback.feedbackId !== 'string' || !feedback.feedbackId.trim()
-    || typeof feedback.recordId !== 'string' || !feedback.recordId.trim() || !isPilotUnit(feedback.unitId)
+    || typeof feedback.recordId !== 'string' || !feedback.recordId.trim()
+    || typeof feedback.unitId !== 'string' || !feedback.unitId.trim()
     || typeof feedback.createdAt !== 'string' || !Number.isFinite(Date.parse(feedback.createdAt))
     || !Array.isArray(feedback.comments) || feedback.comments.length === 0
     || !isPlainObject(feedback.sourceSnapshot) || !Array.isArray(feedback.sourceSnapshot.questions)
