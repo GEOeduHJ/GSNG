@@ -56,6 +56,16 @@ describe('lesson questions and evidence', () => {
     expect(screen.getByText('무역 비중이 높아졌다')).toBeTruthy();
   });
 
+  it('labels refine evidence in the lesson evidence list', () => {
+    const record = {
+      ...emptyUnitRecord('01-01'),
+      questions: [{ id: 'q1', text: '왜 나라별 무역 비중이 다를까?', selected: true, selectedVersion: 'original' }],
+      evidence: [{ id: 'e-refine', questionId: 'q1', lessonId: 'lesson-01-01-1', stepId: 'l1s2', note: '지도에서 차이를 확인했다', sourceRef: { kind: 'refine', lessonId: 'lesson-01-01-1', candidateId: 'c1' } }],
+    };
+    renderLesson(1, record);
+    expect(screen.getByText(/질문 구체화 점검/)).toBeTruthy();
+  });
+
   it('shows all priority questions with a hint when none relate to the lesson', () => {
     renderLesson(3, { ...emptyUnitRecord('01-01'), questions: [question()] });
     expect(screen.getByText(/이 절과 직접 이어진 개념의 질문은 없습니다/)).toBeTruthy();
@@ -114,5 +124,11 @@ describe('activityTemplateRule', () => {
     const errors = validateBook(book, refs, { fullUnits: ['01-01'], extraRules: [activityTemplateRule] });
     expect(errors).toContain('01-01 lesson 1: unknown activity template: foo');
     expect(errors.filter((e) => e.includes('activity template'))).toHaveLength(1);
+  });
+
+  it('allows a refine lesson without an activity template', () => {
+    const errors = [];
+    activityTemplateRule({ refine: { title: '질문 구체화' } }, '01-01 lesson 1', errors);
+    expect(errors).toEqual([]);
   });
 });

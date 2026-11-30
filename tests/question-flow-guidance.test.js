@@ -37,12 +37,19 @@ describe.each(UNIT_IDS)('%s teacher guidance', (unitId) => {
     expect(classes.at(-2)).toMatch(/초안 JSON 내보내/);
     expect(classes.at(-1)).toMatch(/교사 피드백 파일 가져오기/);
     expect(classes.at(-1)).toMatch(/질문과 설명 다시 쓰기/);
-    expect(classes.slice(1, -1).every((line) => /기본 루틴/.test(line) && /활동/.test(line) && /근거/.test(line))).toBe(true);
+    const lessonClasses = classes.slice(1, -1);
+    if (unitId === '01-01') {
+      expect(lessonClasses[0]).toMatch(/탭 ① 지도에서 보기.*탭 ② AI와 질문 넓히기.*탭 ③ 지도로 점검하기.*탭 ④ 내 질문 다듬기/);
+      expect(lessonClasses.slice(1).every((line) => /기본 루틴/.test(line) && /활동/.test(line) && /근거/.test(line))).toBe(true);
+    } else {
+      expect(lessonClasses.every((line) => /기본 루틴/.test(line) && /활동/.test(line) && /근거/.test(line))).toBe(true);
+    }
 
     const routineGuide = guide.slice(guide.indexOf('## 생각 루틴'));
     for (let section = 1; section <= sectionCount; section += 1) {
       expect(routineGuide).toMatch(new RegExp(`절 ${section} 기본`));
-      expect(routineGuide).toMatch(new RegExp(`절 ${section} 선택`));
+      if (unitId === '01-01' && section === 1) expect(routineGuide).toMatch(/절 1 기본:.*탭 ①.*탭 ④/);
+      else expect(routineGuide).toMatch(new RegExp(`절 ${section} 선택`));
     }
   });
 });

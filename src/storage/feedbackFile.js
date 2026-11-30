@@ -18,11 +18,21 @@ function copyJson(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+function validRefinedQuestionFields(question) {
+  if (question.refinedFrom != null) {
+    const source = question.refinedFrom;
+    if (!isObject(source) || !(source.questionId === null || typeof source.questionId === 'string')
+      || typeof source.text !== 'string' || typeof source.origin !== 'string') return false;
+  }
+  return question.refineChanges == null || (Array.isArray(question.refineChanges) && question.refineChanges.every((change) => typeof change === 'string'));
+}
+
 function validSnapshot(snapshot) {
   if (!isObject(snapshot) || !Array.isArray(snapshot.questions) || !isObject(snapshot.explanation)) return false;
   const questionIds = new Set();
   for (const question of snapshot.questions) {
     if (!isObject(question) || !nonBlankString(question.id) || typeof question.text !== 'string' || questionIds.has(question.id)) return false;
+    if (!validRefinedQuestionFields(question)) return false;
     for (const key of ['initialText', 'origin', 'classification', 'convertedType', 'convertedText', 'questionTextOverride']) {
       if (question[key] != null && typeof question[key] !== 'string') return false;
     }

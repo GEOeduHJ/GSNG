@@ -102,7 +102,7 @@ function Explain({ record, update, unit }) {
             <div key={item.id}>
               <label className="choice">
                 <input type="checkbox" checked={explanation.evidenceIds.includes(item.id)} onChange={() => toggleEvidence(item.id)} />
-                {item.note}
+                {item.note}{item.sourceRef?.kind === 'refine' && <span className="evidence-source"> · 질문 구체화 점검</span>}
               </label>
               {lessonTitle(item.lessonId) && <span className="hint">{lessonTitle(item.lessonId)}</span>}
             </div>
@@ -211,7 +211,7 @@ function Revise({ record, update }) {
                   ...current,
                   [question.id]: event.target.checked ? [...new Set([...evidenceIds, item.id])] : evidenceIds.filter((id) => id !== item.id),
                 }))} />
-                수정 근거: {item.note}
+                수정 근거: {item.note}{item.sourceRef?.kind === 'refine' && <span className="evidence-source"> · 질문 구체화 점검</span>}
               </label>)}
             </fieldset>}
             {questionFeedbacks.length > 0 && <fieldset>

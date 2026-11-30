@@ -2,6 +2,8 @@ import { parse as parseYaml } from 'yaml';
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
 
+const isPlainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
 export function parseFrontmatter(text) {
   const match = FRONTMATTER.exec(String(text ?? ''));
   if (!match) throw new Error('frontmatter missing');
@@ -86,6 +88,7 @@ export function parseLesson(text, { unitId, index }) {
     summary: Array.isArray(data.summary) ? data.summary.map(String) : [],
     textbookRef: data.textbookRef ?? null,
     routines: data.routines && typeof data.routines === 'object' ? data.routines : {},
+    refine: isPlainObject(data.refine) ? data.refine : null,
     paragraphs,
     sections: module ? parsed.sections : legacySections(paragraphs, steps),
     steps,

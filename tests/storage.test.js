@@ -133,6 +133,37 @@ describe('routine state', () => {
   });
 });
 
+describe('refine state', () => {
+  it('defaults refineState to an object, drops non-object values, and keeps old activityState', () => {
+    expect(normalizeUnitRecord('01-01', {}).refineState).toEqual({});
+    expect(normalizeUnitRecord('01-01', { refineState: 'invalid', activityState: { 'lesson-01-01-1': { old: true } } })).toMatchObject({
+      refineState: {}, activityState: { 'lesson-01-01-1': { old: true } },
+    });
+    expect(normalizeUnitRecord('01-01', { refineState: { 'lesson-01-01-1': { tab: 2 }, broken: 'invalid' } }).refineState).toEqual({ 'lesson-01-01-1': { tab: 2 } });
+  });
+
+  it('exports refineResponses and reads older files without them', () => {
+    const record = { ...emptyUnitRecord('01-01'), refineState: { 'lesson-01-01-1': { tab: 2, aiAnswer: '답' } } };
+    const file = buildResultFile(record, { id: '01-01', title: '세계화' }, new Date('2026-11-27T00:00:00Z'));
+    expect(file).toMatchObject({ schemaVersion: 1, refineResponses: record.refineState });
+    expect(parseResultFile(JSON.stringify(file)).ok).toBe(true);
+
+    delete file.refineResponses;
+    expect(parseResultFile(JSON.stringify(file)).ok).toBe(true);
+  });
+
+  it('accepts valid refine question metadata and rejects malformed values', () => {
+    const record = {
+      ...emptyUnitRecord('01-01'),
+      questions: [{ id: 'q1', text: '다듬은 질문', refinedFrom: { questionId: null, text: '처음 질문', origin: 'student' }, refineChanges: ['장소가 구체화되었다'] }],
+    };
+    const file = buildResultFile(record, { id: '01-01', title: '세계화' });
+    expect(parseResultFile(JSON.stringify(file)).ok).toBe(true);
+    expect(parseResultFile(JSON.stringify({ ...file, refineResponses: 'x' }))).toEqual({ ok: false, reason: 'bad-shape' });
+    expect(parseResultFile(JSON.stringify({ ...file, questions: [{ ...record.questions[0], refinedFrom: { questionId: 3, text: '처음 질문', origin: 'student' } }] }))).toEqual({ ok: false, reason: 'bad-shape' });
+  });
+});
+
 describe('result file routine fields', () => {
   const unit = { id: '01-01', title: '세계화' };
   const at = new Date('2026-11-27T00:00:00Z');

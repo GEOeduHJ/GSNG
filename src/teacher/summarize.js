@@ -3,6 +3,7 @@ import { resolveConceptId } from '../content-loader/concepts.js';
 import { questionText } from '../book/qft/questions.js';
 
 const filled = (question) => Boolean(question?.text?.trim());
+const isPlainObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 /**
  * files: [{name, text}] → class summary for one unit. Nothing leaves memory.
@@ -20,7 +21,13 @@ export function summarizeResults(files, unitId, concepts = {}) {
     const displayName = String(value.displayName ?? '').trim() || file.name;
     const recordId = typeof value.recordId === 'string' && value.recordId.trim() ? value.recordId.trim() : '';
     const key = recordId ? `record:${recordId}` : `legacy:${displayName}`;
-    const row = { ...value, fileName: file.name, displayName, recordId };
+    const row = {
+      ...value,
+      refineResponses: isPlainObject(value.refineResponses) ? value.refineResponses : {},
+      fileName: file.name,
+      displayName,
+      recordId,
+    };
     const existing = latest.get(key);
     if (!existing) { latest.set(key, row); continue; }
     const newer = String(row.exportedAt) > String(existing.exportedAt) ? row : existing;

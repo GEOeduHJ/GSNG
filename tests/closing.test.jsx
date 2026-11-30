@@ -29,6 +29,15 @@ describe('UnitClosing', () => {
     expect(screen.getByRole('button', { name: '다음 단계' }).disabled).toBe(true);
   });
 
+  it('labels evidence from question refinement', () => {
+    renderClosing({
+      ...emptyUnitRecord('01-01'),
+      questions: [question],
+      evidence: [{ ...evidence, sourceRef: { kind: 'refine', lessonId: 'lesson-01-01-1', candidateId: 'candidate-1' } }],
+    });
+    expect(screen.getByText(/질문 구체화 점검/)).toBeTruthy();
+  });
+
   it('builds an explanation from a question, a claim, evidence and reasoning', () => {
     const storage = renderClosing({ ...emptyUnitRecord('01-01'), questions: [question], evidence: [evidence] });
     fireEvent.click(screen.getByLabelText('무역은 왜 늘었을까'));

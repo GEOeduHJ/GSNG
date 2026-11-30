@@ -267,3 +267,52 @@ label { display: block; margin: 10px 0 4px; }
 .answer-reuse label { grid-column: 1 / -1; margin: 0; font-weight: 700; }
 .answer-reuse select { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
 @media (max-width: 540px) { .answer-reuse { grid-template-columns: 1fr; } }
+
+/* ---------- map question refining tabs ---------- */
+.refine-activity { min-width: 0; border-top: 4px solid var(--accent); }
+.refine-activity > h2 { margin-bottom: 8px; }
+.refine-progress { margin: 0 0 10px; color: var(--ink-soft); font-size: var(--small-size); }
+.refine-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 18px; border-bottom: 1px solid var(--rule); }
+.refine-tab { min-height: 48px; padding: 8px 10px; border: 1px solid var(--rule); border-bottom: 0; border-radius: 4px 4px 0 0; background: #fff; color: var(--ink); cursor: pointer; text-align: left; font-size: var(--small-size); }
+.refine-tab[aria-selected='true'] { border-color: var(--accent); background: var(--accent); color: #fff; }
+.refine-tab:disabled { color: var(--ink-soft); background: #f1f0ea; cursor: not-allowed; }
+.refine-tab:focus-visible, .refine-activity button:focus-visible, .refine-activity a:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+.refine-tabpanel { min-width: 0; }
+.refine-routine { margin-top: 0; color: var(--accent-2); }
+.refine-map-layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(220px, .7fr); gap: 16px; align-items: start; }
+.refine-map { min-width: 0; }
+.refine-country-picker { padding: 12px; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+.refine-country-picker label { margin-top: 0; font-weight: 700; }
+.refine-country-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.refine-country-controls select { min-width: 0; min-height: 42px; padding: 8px; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+.refine-country-list { margin: 12px 0 0; padding-left: 1.2em; }
+.refine-country-list li { margin: 6px 0; }
+.refine-country-inspector { display: grid; gap: 8px; max-width: 520px; margin: 12px 0 18px; }
+.refine-country-inspector label { margin: 0; font-weight: 700; }
+.refine-country-inspector select { width: 100%; min-width: 0; min-height: 42px; padding: 8px; border: 1px solid var(--rule); border-radius: 4px; background: #fff; }
+.refine-country-inspector .notice { margin: 0; }
+.refine-prompt-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.refine-prompt-preview { margin: 16px 0; padding: 12px 16px; border: 1px solid var(--rule); background: #fff; overflow-wrap: anywhere; }
+.refine-prompt-preview p { margin: 0 0 8px; white-space: pre-wrap; font-size: var(--small-size); line-height: 1.6; }
+.refine-prompt-preview p:last-child { margin-bottom: 0; }
+.refine-copy-text { min-height: 100px; margin-top: 10px; }
+.refine-copy-text.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; clip: rect(0, 0, 0, 0); overflow: hidden; white-space: nowrap; }
+.refine-ai-free { display: flex; width: fit-content; }
+.refine-manual-candidates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.refine-candidate-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.refine-candidate { min-width: 0; margin: 0; }
+.refine-candidate fieldset { margin: 10px 0; }
+.refine-candidate .choice { display: flex; width: fit-content; }
+.refine-question-flow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.refine-question-flow section { min-width: 0; padding: 12px; border: 1px solid var(--rule); background: #fff; overflow-wrap: anywhere; }
+.refine-question-flow p { white-space: pre-wrap; }
+.refine-reflection { margin: 16px 0; padding: 12px 16px; border: 1px dashed var(--accent-2); border-radius: 4px; }
+.refine-reflection h3 { margin-top: 0; }
+.refine-priority-choice { display: flex; width: fit-content; }
+@media (max-width: 760px) {
+  .refine-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .refine-map-layout, .refine-prompt-fields, .refine-manual-candidates, .refine-candidate-list, .refine-question-flow { grid-template-columns: 1fr; }
+  .refine-country-controls { grid-template-columns: 1fr; }
+  .refine-candidate-list { gap: 10px; }
+  .refine-map .figure-canvas { height: 300px; }
+}

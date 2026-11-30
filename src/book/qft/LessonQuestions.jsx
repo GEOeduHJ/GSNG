@@ -112,7 +112,7 @@ const LessonQuestions = forwardRef(function LessonQuestions({ unit, lesson, sele
       <p className="row-actions"><button type="button" className="button" disabled={!canAttach} onClick={attach}>근거로 붙이기</button></p>
       {attached.length > 0 && (
         <ul className="evidence-list">
-          {attached.map((item) => <li key={item.id}>{item.note}{captionOf(item.stepId) && <span className="evidence-source"> · {captionOf(item.stepId)}</span>}{item.sourceRef?.kind === 'routine' && <span className="evidence-source"> · 생각 루틴 응답</span>}{item.sourceRef?.kind === 'activity' && <span className="evidence-source"> · 활동 응답</span>}{item.sourceRef?.kind === 'fictional' && <span className="evidence-source"> · 가상 상황 활동</span>}</li>)}
+          {attached.map((item) => <li key={item.id}>{item.note}{captionOf(item.stepId) && <span className="evidence-source"> · {captionOf(item.stepId)}</span>}{item.sourceRef?.kind === 'routine' && <span className="evidence-source"> · 생각 루틴 응답</span>}{item.sourceRef?.kind === 'activity' && <span className="evidence-source"> · 활동 응답</span>}{item.sourceRef?.kind === 'fictional' && <span className="evidence-source"> · 가상 상황 활동</span>}{item.sourceRef?.kind === 'refine' && <span className="evidence-source"> · 질문 구체화 점검</span>}</li>)}
         </ul>
       )}
       <h3>이 절을 마치며</h3>

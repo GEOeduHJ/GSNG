@@ -77,6 +77,34 @@ function checkLessonRoutines(lesson, where, refs, errors) {
   }
 }
 
+function checkRefine(lesson, where, errors) {
+  const refine = lesson.refine;
+  if (!refine) return;
+
+  const stepsById = new Map((lesson.steps ?? []).map((step) => [step.id, step]));
+  const mapStep = stepsById.get(refine.mapStep);
+  if (mapStep?.type !== 'map') errors.push(`${where}: refine mapStep must reference a map step: ${refine.mapStep}`);
+
+  for (const id of refine.checkSteps ?? []) {
+    const step = stepsById.get(id);
+    if (!step || step.type === 'text') errors.push(`${where}: refine checkSteps must reference data steps: ${id}`);
+  }
+
+  const blanks = refine.prompt?.blanks;
+  if (!Array.isArray(blanks) || blanks.length < 1 || blanks.length > 3) {
+    errors.push(`${where}: refine prompt.blanks must contain 1-3 items`);
+  } else {
+    const ids = blanks.map((blank) => blank?.id);
+    if (new Set(ids).size !== ids.length) errors.push(`${where}: refine prompt.blanks ids must be unique`);
+  }
+
+  let secureUrl = false;
+  try { secureUrl = new URL(refine.aiLink?.url).protocol === 'https:'; } catch { /* invalid or missing URL */ }
+  if (!secureUrl) errors.push(`${where}: refine aiLink.url must use https`);
+
+  if (lesson.activity?.template) errors.push(`${where}: refine cannot be combined with activity.template`);
+}
+
 /** Library rules: 2-4 steps per routine, at most one step that can be sent to the question list. */
 function checkRoutineLibrary(refs, errors) {
   for (const [id, routine] of Object.entries(refs.routines?.items ?? {})) {
@@ -90,6 +118,7 @@ function checkRoutineLibrary(refs, errors) {
 function checkLesson(lesson, refs, errors, extraRules) {
   const where = `${lesson.unitId} lesson ${lesson.index}`;
   checkLessonRoutines(lesson, where, refs, errors);
+  checkRefine(lesson, where, errors);
   if (lesson.format === 'module') checkModuleLesson(lesson, where, errors);
   else checkLegacyLesson(lesson, where, errors);
   checkConcepts(lesson.keyTerms, where, refs, errors);

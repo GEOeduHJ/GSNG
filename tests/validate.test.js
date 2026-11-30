@@ -242,6 +242,32 @@ describe('module lessons', () => {
   });
 });
 
+describe('refine rules', () => {
+  const refine = {
+    title: '지도로 내 질문 구체화하기', mapStep: 'd1', countries: { min: 2, max: 3 },
+    checkSteps: ['d1', 'd2'], scales: ['세계'],
+    prompt: { role: '역할', dataLine: '자료', blanks: [{ id: 'noticed', label: '차이', example: '예시' }], request: '요청', conditions: '조건' },
+    aiLink: { label: 'Gemini', url: 'https://gemini.google.com/' },
+  };
+  const dataSteps = [
+    { ...chart('d1'), type: 'map' }, chart('d2'), chart('d3', 'wdi-net', '/data/01-01/net.json'), chart('d4'),
+  ];
+  const errorsForRefine = (changes = {}) => run(unit({}, {
+    ...lesson({ activity: { template: '', config: {}, fictional: false }, steps: dataSteps, refine, ...changes }),
+  }));
+
+  it('refine rules', () => {
+    expect(errorsForRefine()).toEqual([]);
+    expect(errorsForRefine({ refine: { ...refine, mapStep: 'd2' } })).toContain('01-01 lesson 1: refine mapStep must reference a map step: d2');
+    expect(errorsForRefine({ refine: { ...refine, checkSteps: ['d9'] } })).toContain('01-01 lesson 1: refine checkSteps must reference data steps: d9');
+    expect(errorsForRefine({ refine: { ...refine, prompt: { ...refine.prompt, blanks: [] } } })).toContain('01-01 lesson 1: refine prompt.blanks must contain 1-3 items');
+    expect(errorsForRefine({ refine: { ...refine, prompt: { ...refine.prompt, blanks: [1, 2, 3, 4].map((id) => ({ id: `b${id}`, label: '빈칸', example: '예시' })) } } })).toContain('01-01 lesson 1: refine prompt.blanks must contain 1-3 items');
+    expect(errorsForRefine({ refine: { ...refine, prompt: { ...refine.prompt, blanks: [{ id: 'same', label: '첫째' }, { id: 'same', label: '둘째' }] } } })).toContain('01-01 lesson 1: refine prompt.blanks ids must be unique');
+    expect(errorsForRefine({ refine: { ...refine, aiLink: { ...refine.aiLink, url: 'http://gemini.google.com/' } } })).toContain('01-01 lesson 1: refine aiLink.url must use https');
+    expect(errorsForRefine({ activity: { template: 'layer-compare', config: {}, fictional: false } })).toContain('01-01 lesson 1: refine cannot be combined with activity.template');
+  });
+});
+
 describe('routines', () => {
   const step = (id, extra = {}) => ({ id, label: id, hint: 'h', ...extra });
   const library = {

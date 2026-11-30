@@ -28,6 +28,7 @@ export function buildResultFile(record, unit, now = new Date()) {
     stageTimes: record.stageTimes ?? {},
     routineResponses: record.routineState ?? {},
     activityState: record.activityState ?? {},
+    refineResponses: record.refineState ?? {},
     ...(Array.isArray(record.teacherFeedbacks) && record.teacherFeedbacks.length ? { teacherFeedbacks: record.teacherFeedbacks } : {}),
     ...(Array.isArray(record.feedbackResponses) && record.feedbackResponses.length ? { feedbackResponses: record.feedbackResponses } : {}),
     ...(Array.isArray(record.explanationRevisions) && record.explanationRevisions.length ? { explanationRevisions: record.explanationRevisions } : {}),
@@ -41,8 +42,18 @@ const optionalString = (value) => value == null || typeof value === 'string';
 const nonBlankString = (value) => typeof value === 'string' && Boolean(value.trim());
 const stringArray = (value) => Array.isArray(value) && value.every((item) => typeof item === 'string');
 
+function validRefinedQuestionFields(question) {
+  if (question.refinedFrom != null) {
+    const source = question.refinedFrom;
+    if (!isObject(source) || !(source.questionId === null || typeof source.questionId === 'string')
+      || typeof source.text !== 'string' || typeof source.origin !== 'string') return false;
+  }
+  return question.refineChanges == null || stringArray(question.refineChanges);
+}
+
 function validResultQuestion(question) {
   if (!isObject(question) || !optionalString(question.text) || (question.selected && typeof question.text !== 'string')) return false;
+  if (!validRefinedQuestionFields(question)) return false;
   if (question.selected != null && typeof question.selected !== 'boolean') return false;
   if (question.selectedVersion != null && !['original', 'converted'].includes(question.selectedVersion)) return false;
   for (const key of ['convertedText', 'classification', 'convertedType', 'initialText', 'origin', 'questionTextOverride']) {
@@ -66,6 +77,7 @@ function validFeedback(feedback) {
   const questionIds = new Set();
   for (const question of snapshot.questions) {
     if (!isObject(question) || !nonBlankString(question.id) || typeof question.text !== 'string' || questionIds.has(question.id)) return false;
+    if (!validRefinedQuestionFields(question)) return false;
     for (const key of ['initialText', 'origin', 'classification', 'convertedType', 'convertedText', 'questionTextOverride']) {
       if (question[key] != null && typeof question[key] !== 'string') return false;
     }
@@ -120,6 +132,7 @@ function hasValidShape(value) {
   if (value.explanation != null && !(isObject(value.explanation) && (value.explanation.evidenceIds == null || Array.isArray(value.explanation.evidenceIds)))) return false;
   if (value.routineResponses != null && !isObject(value.routineResponses)) return false;
   if (value.activityState != null && !isObject(value.activityState)) return false;
+  if (value.refineResponses != null && !isObject(value.refineResponses)) return false;
   if (value.teacherFeedbacks != null && !(Array.isArray(value.teacherFeedbacks) && value.teacherFeedbacks.every(validFeedback))) return false;
   if (value.feedbackResponses != null && !(Array.isArray(value.feedbackResponses) && value.feedbackResponses.every(validFeedbackResponse))) return false;
   if (value.explanationRevisions != null && !(Array.isArray(value.explanationRevisions) && value.explanationRevisions.every(validExplanationRevision))) return false;

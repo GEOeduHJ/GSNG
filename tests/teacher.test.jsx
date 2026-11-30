@@ -126,13 +126,43 @@ describe('TeacherPage', () => {
     const storage = memoryStorage();
     const setItem = vi.spyOn(storage, 'setItem');
     render(<BookProvider book={makeBook()} storage={storage}><TeacherPage unitId="01-01" /></BookProvider>);
-    const { text } = result('1번');
-    const file = new File([text], '1번.json', { type: 'application/json' });
+    const legacy = JSON.parse(result('1번').text);
+    delete legacy.refineResponses;
+    const file = new File([JSON.stringify(legacy)], '1번.json', { type: 'application/json' });
     fireEvent.change(screen.getByLabelText('결과 파일 고르기'), { target: { files: [file] } });
     await waitFor(() => expect(screen.getByText('1번')).toBeTruthy());
+    expect(screen.queryByRole('heading', { name: '질문 구체화' })).toBeNull();
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(setItem).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
+  });
+
+  it('shows refine responses, checks, final question and a collapsed AI answer', async () => {
+    render(<BookProvider book={makeBook()} storage={memoryStorage()}><TeacherPage unitId="01-01" /></BookProvider>);
+    const refineState = {
+      'lesson-01-01-1': {
+        startText: '처음 질문은 무엇일까?',
+        countries: [{ iso: 'KOR', name: '대한민국', value: 82.258, year: 2023 }],
+        blanks: { noticed: '나라별 수치가 다르게 보인다', guess: '산업 구조' },
+        aiMode: 'ai', copies: ['2026-11-30T01:00:00.000Z'], aiOpenings: ['2026-11-30T01:01:00.000Z'],
+        aiAnswer: 'AI가 제안한 질문은 무엇일까?',
+        candidates: [{ id: 'candidate-1', text: '후보 질문은 무엇일까?', answerable: 'yes', stepIds: ['l1s2'], mapMatch: 'match', reason: '지도에서 국가별 차이를 확인했다' }],
+        final: { text: '최종 질문은 무엇일까?', changes: ['장소가 구체화되었다'], other: '' },
+        rounds: [{}], completedAt: '2026-11-30T01:05:00.000Z',
+      },
+    };
+    const { text } = result('구체화 학생', { refineState });
+    fireEvent.change(screen.getByLabelText('결과 파일 고르기'), { target: { files: [new File([text], '구체화 학생.json', { type: 'application/json' })] } });
+    fireEvent.click(await screen.findByText('구체화 학생'));
+
+    expect(screen.getByRole('heading', { name: '질문 구체화' })).toBeTruthy();
+    expect(screen.getByText('처음 질문은 무엇일까?')).toBeTruthy();
+    expect(screen.getByText('대한민국 82.3%')).toBeTruthy();
+    expect(screen.getByText(/복사 1회 · 열기 1회/)).toBeTruthy();
+    expect(screen.getByText('최종 질문은 무엇일까?')).toBeTruthy();
+    expect(screen.getByText(/회차 수: 2/)).toBeTruthy();
+    expect(screen.getByText('후보 질문은 무엇일까?')).toBeTruthy();
+    expect(screen.getByText('AI 답').closest('details').open).toBe(false);
   });
 
   it('teacher detail shows routine answers by lesson', async () => {

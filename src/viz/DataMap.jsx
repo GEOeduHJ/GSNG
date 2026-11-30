@@ -24,6 +24,10 @@ function stepExpression(breaks) {
   return ['case', ['==', ['get', 'special'], true], SPECIAL_COLOR, ['==', ['get', 'below'], true], BELOW_COLOR, ['==', ['get', 'value'], null], NO_DATA_COLOR, expression];
 }
 
+function selectedCountryFilter(selected = []) {
+  return selected.length ? ['in', 'iso_a3', ...selected] : ['==', 'iso_a3', ''];
+}
+
 function Legend({ breaks, unit, belowLabel, specialLabel }) {
   if (!breaks.length) return null;
   const labels = legendLabels(breaks);
@@ -38,11 +42,18 @@ function Legend({ breaks, unit, belowLabel, specialLabel }) {
 }
 
 /** config.kind: 'choropleth' (url → {year, unit, values: {ISO3: n}}) or 'points' (url → GeoJSON points). config.unit overrides the file's unit for display. */
-export default function DataMap({ url, config = {}, alt, fallback, onInteract, reduced = false }) {
+export default function DataMap({ url, config = {}, alt, fallback, onInteract, reduced = false, selectable = false, selected = [], onSelectCountry, inspectable = false, onInspectCountry }) {
   const { status, data } = useJson(BASE_MAP_URL, url);
   const containerRef = useRef(null);
+  const mapRef = useRef(null);
   const interactRef = useRef(onInteract);
+  const selectedRef = useRef(selected);
+  const selectCountryRef = useRef(onSelectCountry);
+  const inspectCountryRef = useRef(onInspectCountry);
   interactRef.current = onInteract;
+  selectedRef.current = selected;
+  selectCountryRef.current = onSelectCountry;
+  inspectCountryRef.current = onInspectCountry;
   const [renderFailed, setRenderFailed] = useState(false);
   const [base, payload] = data ?? [];
   const points = config.kind === 'points';
@@ -57,6 +68,7 @@ export default function DataMap({ url, config = {}, alt, fallback, onInteract, r
       if (disposed || !containerRef.current) return;
       try {
         map = new maplibre.Map({ container: containerRef.current, style: emptyStyle, ...mapOptions(config, { reduced, view: points ? pointsView(payload) : null }) });
+        mapRef.current = map;
         map.addControl(new maplibre.NavigationControl({ showCompass: false }), 'top-right');
         map.on('dragstart', () => interactRef.current?.());
         map.on('zoomstart', (event) => { if (event.originalEvent) interactRef.current?.(); });
@@ -65,6 +77,28 @@ export default function DataMap({ url, config = {}, alt, fallback, onInteract, r
           map.addSource('countries', { type: 'geojson', data: countries });
           map.addLayer({ id: 'countries-fill', type: 'fill', source: 'countries', paint: { 'fill-color': points ? '#e8e4da' : stepExpression(breaks), 'fill-opacity': 0.95 } });
           map.addLayer({ id: 'countries-line', type: 'line', source: 'countries', paint: { 'line-color': '#ffffff', 'line-width': 0.5 } });
+          if (selectable && !points) {
+            map.addLayer({
+              id: 'countries-selected', type: 'line', source: 'countries', filter: selectedCountryFilter(selectedRef.current),
+              paint: { 'line-color': '#163d35', 'line-width': 2.5 },
+            });
+          }
+          if ((selectable || inspectable) && !points) {
+            map.on('click', 'countries-fill', (event) => {
+              const feature = event.features?.[0];
+              const iso = feature?.properties?.iso_a3;
+              if (!iso) return;
+              const country = {
+                iso: String(iso),
+                name: names[String(iso)] ?? feature.properties.name_ko ?? feature.properties.name ?? String(iso),
+                value: feature.properties.value ?? null,
+              };
+              if (selectable && country.value != null) selectCountryRef.current?.(country.iso);
+              if (inspectable) inspectCountryRef.current?.(country);
+            });
+            map.on('mouseenter', 'countries-fill', () => { map.getCanvas().style.cursor = 'pointer'; });
+            map.on('mouseleave', 'countries-fill', () => { map.getCanvas().style.cursor = ''; });
+          }
           if (points) {
             map.addSource('points', { type: 'geojson', data: payload });
             map.addLayer({ id: 'points', type: 'circle', source: 'points', paint: { 'circle-radius': 7, 'circle-color': ['coalesce', ['get', 'color'], POINT_COLOR], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
@@ -75,8 +109,17 @@ export default function DataMap({ url, config = {}, alt, fallback, onInteract, r
         setRenderFailed(true);
       }
     }).catch(() => setRenderFailed(true));
-    return () => { disposed = true; map?.remove(); };
-  }, [status, base, payload, breaks, points, config, reduced]);
+    return () => {
+      disposed = true;
+      map?.remove();
+      if (mapRef.current === map) mapRef.current = null;
+    };
+  }, [status, base, payload, breaks, points, config, reduced, selectable, inspectable, names]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (map?.getLayer('countries-selected')) map.setFilter('countries-selected', selectedCountryFilter(selected));
+  }, [selected]);
 
   if (status === 'error') return fallback;
   const unit = config.unit ?? payload?.unit;

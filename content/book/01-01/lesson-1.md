@@ -47,18 +47,21 @@ summary:
 routines:
   opener: { id: see-think-wonder, prompt: "국가별 무역 비중 지도에서 무역 연결이 큰 지역을 살피고, 눈에 띈 점과 궁금한 점을 적어 보자." }
   inquiry: { id: three-whys, prompt: "세계화의 영향이 나의 일상, 우리 지역, 세계에 왜 중요한지 세 규모로 나누어 생각해 보자." }
-activity:
-  template: layer-compare
-  fictional: false
-  config:
-    title: 경제·정보 흐름을 지표로 비교하기
-    instruction: 무역 비중 지도와 시계열, 인터넷 이용률 시계열, 의류 수입 그래프의 범위와 단위를 확인한다.
-    prompt: 네 자료가 각각 설명하는 연결을 구분하고, 여러 장소가 참여하는 방식과 더 필요한 근거를 정리하시오.
-    fields:
-      - { id: trade-map, label: 국가별 무역 비중에서 찾은 공간 차이 }
-      - { id: trade-trend, label: 무역 비중 시계열에서 찾은 변화 }
-      - { id: apparel, label: 의류 수입 원산지에서 찾은 연결 }
-      - { id: information, label: 인터넷 이용률에서 찾은 변화와 차이 }
+refine:
+  title: 지도로 내 질문 구체화하기
+  mapStep: d1
+  countries: { min: 2, max: 3 }
+  checkSteps: [d1, d2, d3, d4]
+  scales: [나, 우리 지역, 국가, 세계]
+  prompt:
+    role: 너는 고등학생의 지리 질문을 더 구체적으로 다듬도록 돕는 조력자다. 답이나 결론은 말하지 마.
+    dataLine: 세계은행 국가별 무역 비중(국내총생산 대비 상품·서비스 수출입), 2023년
+    blanks:
+      - { id: noticed, label: 내가 주목한 차이, example: (예시) 무역 비중이 높은 나라가 한 지역에 모여 있다 }
+      - { id: guess, label: 내 예상, lead: 이런 차이가 나타나는 까닭은, tail: 때문일 것 같다., example: (예시) 경제 규모와 수출 산업 }
+    request: 내 질문을 지도와 통계 자료로 탐구할 수 있는 더 구체적인 질문 3개로 바꿔 줘. 각 질문 아래에 그 질문에 답하려면 필요한 자료를 한 줄로 적어 줘.
+    conditions: 한국어로, 질문마다 두 줄 이내. 확인되지 않은 수치는 쓰지 말고 「확인 필요」라고 적어 줘.
+  aiLink: { label: Gemini, url: https://gemini.google.com/ }
 keyTerms: [globalization, interdependence, scale]
 sourceIds: [world-bank-trade-share, world-bank-internet-use, us-census-apparel-imports, unesco-gced, gawc-world-cities, nyc-economic-development, who-travel-health]
 ---

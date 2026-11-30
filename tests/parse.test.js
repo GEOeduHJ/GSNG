@@ -115,6 +115,14 @@ describe('lesson body', () => {
     expect(lesson.opener).toBe('');
     expect(lesson.summary).toEqual([]);
   });
+
+  it('parses refine block and defaults it to null', () => {
+    const configured = parseLesson(`---\ntitle: t\nrefine:\n  title: 지도로 내 질문 구체화하기\n  mapStep: d1\n  countries: { min: 2, max: 3 }\n  checkSteps: [d1]\n  scales: [세계]\n  prompt: { role: 역할, dataLine: 자료, blanks: [{ id: noticed, label: 차이, example: 예시 }], request: 요청, conditions: 조건 }\n  aiLink: { label: Gemini, url: https://gemini.google.com/ }\n---\n## 가\n문단`, { unitId: '03-01', index: 1 });
+
+    expect(configured.refine.mapStep).toBe('d1');
+    expect(configured.refine.countries).toEqual({ min: 2, max: 3 });
+    expect(parseLesson('---\ntitle: t\n---\n## 가\n문단', { unitId: '03-01', index: 1 }).refine).toBeNull();
+  });
 });
 
 describe('lesson routines', () => {

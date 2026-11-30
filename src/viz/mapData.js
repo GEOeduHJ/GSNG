@@ -120,3 +120,22 @@ export function countryNames(geojson) {
     .filter((f) => f.properties?.iso_a3)
     .map((f) => [f.properties.iso_a3, DISPLAY_NAMES[f.properties.iso_a3] ?? f.properties.name_ko ?? f.properties.name]));
 }
+
+/** Country choices for map-based activities, sorted by their Korean display names. */
+export function countryOptions(baseGeojson, payload) {
+  const names = countryNames(baseGeojson);
+  return Object.entries(names)
+    .map(([iso, name]) => {
+      const rawValue = payload?.values?.[iso];
+      const value = rawValue == null || rawValue === '' || !Number.isFinite(Number(rawValue)) ? null : Number(rawValue);
+      return { iso, name, value };
+    })
+    .sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
+}
+
+export function formatValue(value, unit) {
+  if (value == null || value === '' || !Number.isFinite(Number(value))) return '자료 없음';
+  const formatted = Number(value).toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  if (!unit) return formatted;
+  return unit === '%' ? `${formatted}%` : `${formatted} ${unit}`;
+}

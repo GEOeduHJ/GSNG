@@ -6,6 +6,8 @@ import TeacherGuide from './TeacherGuide.jsx';
 import { routineForSlot } from '../content-loader/routines.js';
 import { buildFeedbackFile, feedbackFileName } from '../storage/feedbackFile.js';
 import { lessonAnswerSources } from '../book/lesson/questionFlow.js';
+import { formatValue } from '../viz/mapData.js';
+import { ANSWERABLE, MAP_MATCH } from '../book/refine/refineModel.js';
 
 function readFile(file) {
   if (typeof file.text === 'function') return file.text();
@@ -179,6 +181,53 @@ function FeedbackReadback({ student }) {
   );
 }
 
+function RefineAnswers({ student, unit }) {
+  const responses = isPlainObject(student.refineResponses) ? student.refineResponses : {};
+  const entries = Object.entries(responses).filter(([, state]) => isPlainObject(state));
+  if (!entries.length) return null;
+
+  return <section className="refine-teacher" aria-labelledby={`refine-teacher-${student.recordId || student.displayName}`}>
+    <h3 id={`refine-teacher-${student.recordId || student.displayName}`}>질문 구체화</h3>
+    {entries.map(([lessonId, state]) => {
+      const lesson = unit?.lessons.find((item) => item.id === lessonId);
+      const mapStep = lesson?.steps.find((step) => step.id === lesson?.refine?.mapStep);
+      const unitLabel = mapStep?.config?.unit ?? '%';
+      const blanks = isPlainObject(state.blanks) ? state.blanks : {};
+      const final = isPlainObject(state.final) ? state.final : {};
+      const changes = [...(Array.isArray(final.changes) ? final.changes.filter((item) => typeof item === 'string') : []), ...(typeof final.other === 'string' && final.other.trim() ? [final.other] : [])];
+      const candidates = Array.isArray(state.candidates) ? state.candidates.filter(isPlainObject) : [];
+      const rounds = Array.isArray(state.rounds) ? state.rounds.length : 0;
+      return <section key={lessonId} aria-label={lesson?.title ?? lessonId}>
+        <h4>{lesson?.title ?? lessonId}</h4>
+        <p><strong>처음 질문:</strong> {typeof state.startText === 'string' && state.startText.trim() ? state.startText : '—'}</p>
+        <h5>고른 나라와 값</h5>
+        {(Array.isArray(state.countries) ? state.countries : []).length ? <ul>{state.countries.filter(isPlainObject).map((country, index) => (
+          <li key={`${country.iso ?? index}:${index}`}>{country.name || country.iso || '나라'} {formatValue(country.value, unitLabel)}</li>
+        ))}</ul> : <p className="hint">고른 나라 없음</p>}
+        <h5>빈칸</h5>
+        {Object.keys(blanks).length ? <ul>{Object.entries(blanks).map(([id, value]) => {
+          const label = lesson?.refine?.prompt?.blanks?.find((blank) => blank.id === id)?.label ?? id;
+          return <li key={id}>{label}: {typeof value === 'string' ? value : '—'}</li>;
+        })}</ul> : <p className="hint">빈칸 응답 없음</p>}
+        <p><strong>AI 사용 여부:</strong> {state.aiMode === 'ai' ? '사용' : state.aiMode === 'none' ? '사용 안 함' : '기록 없음'} · 복사 {Array.isArray(state.copies) ? state.copies.length : 0}회 · 열기 {Array.isArray(state.aiOpenings) ? state.aiOpenings.length : 0}회</p>
+        {typeof state.aiAnswer === 'string' && state.aiAnswer && <details><summary>AI 답</summary><p className="refine-teacher-answer">{state.aiAnswer}</p></details>}
+        <h5>후보 점검</h5>
+        {candidates.length ? <ol>{candidates.map((candidate, index) => <li key={candidate.id ?? index}>
+          <p>{typeof candidate.text === 'string' ? candidate.text : '—'}</p>
+          <p>이 절의 자료로 답할 수 있나요: {ANSWERABLE.find((item) => item.value === candidate.answerable)?.label ?? '기록 없음'}</p>
+          {Array.isArray(candidate.stepIds) && candidate.stepIds.length > 0 && <p>근거가 될 자료: {candidate.stepIds.map((id) => lesson?.steps.find((step) => step.id === id)?.label ?? lesson?.steps.find((step) => step.id === id)?.caption ?? id).join(', ')}</p>}
+          {state.aiMode === 'ai' && <p>AI가 말한 나라·수치와 지도 비교: {MAP_MATCH.find((item) => item.value === candidate.mapMatch)?.label ?? '기록 없음'}</p>}
+          {typeof candidate.reason === 'string' && candidate.reason && <p>그렇게 판단한 근거: {candidate.reason}</p>}
+        </li>)}</ol> : <p className="hint">후보 없음</p>}
+        <h5>최종 질문과 구체화된 점</h5>
+        <p>{typeof final.text === 'string' && final.text.trim() ? final.text : '—'}</p>
+        {changes.length ? <ul>{changes.map((change, index) => <li key={`${change}:${index}`}>{change}</li>)}</ul> : <p className="hint">구체화된 점 없음</p>}
+        <p>회차 수: {rounds + 1}</p>
+      </section>;
+    })}
+  </section>;
+}
+
 function StudentDetail({ student, unit }) {
   const { book } = useBook();
   const questions = (student.questions ?? []).filter((q) => q.text?.trim());
@@ -197,6 +246,7 @@ function StudentDetail({ student, unit }) {
       <p>주장: {student.explanation?.claim || '—'}</p>
       <p>설명: {student.explanation?.reasoning || '—'}</p>
       <FeedbackReadback student={student} />
+      <RefineAnswers student={student} unit={unit} />
       <h3>다듬은 질문</h3><p>{student.revisedQuestion || '—'}</p>
       <h3>새 사례 적용</h3><p>{student.transferResponse || '—'}</p>
       <h3>돌아보기</h3><p>{student.reflection || '—'}</p>

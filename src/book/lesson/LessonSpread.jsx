@@ -8,6 +8,7 @@ import LessonSummary from './LessonSummary.jsx';
 import { firstRefId, sectionForStep, stepById } from './lessonData.js';
 import LessonQuestions from '../qft/LessonQuestions.jsx';
 import LessonActivity from '../../activities/LessonActivity.jsx';
+import RefineTabs from '../refine/RefineTabs.jsx';
 
 export { KeyTerms } from './LessonReading.jsx';
 
@@ -40,9 +41,14 @@ export default function LessonSpread({ unit, route }) {
     <article className="lesson-page">
       <Spread left={left} right={right} rightSticky={wide} pages={[lesson.index * 2 + 1, lesson.index * 2 + 2]} label={`${unit.title} 절 ${lesson.index}`} />
       <div className="lesson-after">
-        <LessonActivity unit={unit} lesson={lesson} />
-        <LessonSummary items={lesson.summary} />
-        <LessonQuestions unit={unit} lesson={lesson} selectedStepId={selected?.id} />
+        {lesson.refine ? <>
+          <LessonSummary items={lesson.summary} />
+          <RefineTabs unit={unit} lesson={lesson} />
+        </> : <>
+          <LessonActivity unit={unit} lesson={lesson} />
+          <LessonSummary items={lesson.summary} />
+          <LessonQuestions unit={unit} lesson={lesson} selectedStepId={selected?.id} />
+        </>}
       </div>
     </article>
   );

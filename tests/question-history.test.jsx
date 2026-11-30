@@ -5,6 +5,7 @@ import UnitClosing from '../src/book/close/UnitClosing.jsx';
 import * as questionApi from '../src/book/qft/questions.js';
 import * as unitRecordApi from '../src/storage/unitRecords.js';
 import { buildResultFile, parseResultFile } from '../src/storage/resultFile.js';
+import { buildFeedbackFile, parseFeedbackFile } from '../src/storage/feedbackFile.js';
 import { makeBook, memoryStorage } from './fixtures/book.js';
 
 describe('question history', () => {
@@ -68,6 +69,22 @@ describe('question history', () => {
         : record;
       expect(next).toBe(record);
     }
+  });
+
+  it('keeps refined question metadata in teacher feedback snapshots and validates its shape', () => {
+    const student = {
+      ...unitRecordApi.emptyUnitRecord('01-01'),
+      recordId: 'record-1',
+      questions: [{ id: 'q1', text: '최종 질문', refinedFrom: { questionId: null, text: '처음 질문', origin: 'student' }, refineChanges: ['필요한 자료가 드러났다'] }],
+    };
+    const feedback = buildFeedbackFile(student, '01-01', [{ questionId: 'q1', text: '근거를 더 살펴보세요' }], new Date('2026-11-27T00:00:00Z'));
+
+    expect(feedback.sourceSnapshot.questions[0]).toMatchObject({
+      refinedFrom: { questionId: null, text: '처음 질문', origin: 'student' }, refineChanges: ['필요한 자료가 드러났다'],
+    });
+    expect(parseFeedbackFile(JSON.stringify(feedback)).ok).toBe(true);
+    const malformed = { ...feedback, sourceSnapshot: { ...feedback.sourceSnapshot, questions: [{ ...feedback.sourceSnapshot.questions[0], refinedFrom: { questionId: 3, text: '처음 질문', origin: 'student' } }] } };
+    expect(parseFeedbackFile(JSON.stringify(malformed))).toEqual({ ok: false, reason: 'bad-shape' });
   });
 });
 
