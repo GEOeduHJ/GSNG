@@ -309,6 +309,7 @@ label { display: block; margin: 10px 0 4px; }
 .refine-reflection { margin: 16px 0; padding: 12px 16px; border: 1px dashed var(--accent-2); border-radius: 4px; }
 .refine-reflection h3 { margin-top: 0; }
 .refine-priority-choice { display: flex; width: fit-content; }
+.refine-actions .is-disabled { color: var(--ink-soft); cursor: not-allowed; opacity: .6; text-decoration: none; }
 @media (max-width: 760px) {
   .refine-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .refine-map-layout, .refine-prompt-fields, .refine-manual-candidates, .refine-candidate-list, .refine-question-flow { grid-template-columns: 1fr; }

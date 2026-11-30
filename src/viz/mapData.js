@@ -5,6 +5,7 @@ export const NO_DATA_COLOR = '#dedad0';
 export const BELOW_COLOR = '#f4f7f5';
 /** Areas the source reports together as one unit (shown apart from the value scale). */
 export const SPECIAL_COLOR = '#c9b8d9';
+export const COUNTRY_HIT_RADII = Object.freeze([0, 3, 6, 10]);
 
 /** `below` lists countries the source reports only as under a threshold (e.g. '<0.1'): not missing, just tiny. */
 export function joinValues(geojson, values = {}, below = {}, special = {}) {
@@ -131,6 +132,31 @@ export function countryOptions(baseGeojson, payload) {
       return { iso, name, value };
     })
     .sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
+}
+
+/** Pick a selectable country from rendered hit-box features, preferring the feature under the click point. */
+export function pickCountry(features = [], pointIso) {
+  const withValues = (features ?? []).filter((feature) => {
+    const properties = feature?.properties;
+    return properties?.iso_a3
+      && properties.value != null
+      && properties.value !== ''
+      && Number.isFinite(Number(properties.value));
+  });
+  if (pointIso != null) {
+    const containing = withValues.find((feature) => String(feature.properties.iso_a3) === String(pointIso));
+    if (containing) return containing;
+  }
+  return withValues[0] ?? null;
+}
+
+/** Choose the first selectable country found as the rendered-feature hit box grows outward. */
+export function pickNearestCountry(hitsByRadius = [], pointIso) {
+  for (const features of hitsByRadius ?? []) {
+    const country = pickCountry(features, pointIso);
+    if (country) return country;
+  }
+  return null;
 }
 
 export function formatValue(value, unit) {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { BookProvider } from '../src/book/BookContext.jsx';
 import LessonSpread from '../src/book/lesson/LessonSpread.jsx';
 import { emptyRefineState } from '../src/book/refine/refineModel.js';
@@ -12,6 +12,7 @@ vi.mock('../src/viz/DataMap.jsx', () => ({
       {selectable && <>
         <button type="button" onClick={() => onSelectCountry?.('KOR')}>지도에서 대한민국 선택</button>
         <button type="button" onClick={() => onSelectCountry?.('USA')}>지도에서 미국 선택</button>
+        <button type="button" onClick={() => onSelectCountry?.('CAN')}>지도에서 캐나다 선택</button>
       </>}
       {inspectable && <button type="button" onClick={() => onInspectCountry?.({ iso: 'USA', name: '미국', value: 24.929 })}>지도에서 미국 값 확인</button>}
     </div>
@@ -38,8 +39,9 @@ const baseGeojson = { type: 'FeatureCollection', features: [
   { type: 'Feature', properties: { iso_a3: 'KOR', name: 'South Korea', name_ko: '대한민국' }, geometry: null },
   { type: 'Feature', properties: { iso_a3: 'USA', name: 'United States', name_ko: '미국' }, geometry: null },
   { type: 'Feature', properties: { iso_a3: 'PRK', name: 'North Korea', name_ko: '조선민주주의인민공화국' }, geometry: null },
+  { type: 'Feature', properties: { iso_a3: 'CAN', name: 'Canada', name_ko: '캐나다' }, geometry: null },
 ] };
-const tradePayload = { year: 2023, unit: '%', values: { KOR: 82.258, USA: 24.929, PRK: null } };
+const tradePayload = { year: 2023, unit: '%', values: { KOR: 82.258, USA: 24.929, PRK: null, CAN: 65.4 } };
 
 function makeRefineBook() {
   const book = makeBook({ moduleLesson: true });
@@ -119,6 +121,7 @@ function goToTab4() {
 }
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   try { delete navigator.clipboard; } catch { /* navigator may not allow deletion */ }
@@ -180,6 +183,38 @@ describe('refine tabs', () => {
     expect(screen.getByRole('button', { name: '다음 단계' }).disabled).toBe(true);
   });
 
+  it('does not remove a country on map click and briefly reports a duplicate selection', async () => {
+    const countries = [{ iso: 'KOR', name: '대한민국', value: 82.258 }];
+    const { storage } = setup({ state: { countries } });
+    await screen.findByLabelText('나라 목록');
+    vi.useFakeTimers();
+
+    fireEvent.click(screen.getByRole('button', { name: '지도에서 대한민국 선택' }));
+
+    expect(savedRecord(storage).refineState['lesson-01-01-1'].countries).toEqual(countries);
+    expect(screen.getByRole('status').textContent).toBe('이미 고른 나라입니다');
+    act(() => vi.advanceTimersByTime(2500));
+    expect(screen.queryByRole('status')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: '대한민국 빼기' }));
+    expect(savedRecord(storage).refineState['lesson-01-01-1'].countries).toEqual([]);
+  });
+
+  it('shows the country limit when a map click attempts to add another country', async () => {
+    const countries = [
+      { iso: 'KOR', name: '대한민국', value: 82.258 },
+      { iso: 'USA', name: '미국', value: 24.929 },
+      { iso: 'CHN', name: '중국', value: 46.2 },
+    ];
+    const { storage } = setup({ state: { countries } });
+    await screen.findByLabelText('나라 목록');
+
+    fireEvent.click(screen.getByRole('button', { name: '지도에서 캐나다 선택' }));
+
+    expect(savedRecord(storage).refineState['lesson-01-01-1'].countries).toEqual(countries);
+    expect(screen.getByRole('status').textContent).toBe('최대 3개까지 고를 수 있습니다');
+  });
+
   it('selects the prompt for direct copy and records the failed copy attempt', async () => {
     const { storage, lesson } = setup({ questions: [startQuestion()] });
     await screen.findByLabelText('나라 목록');
@@ -192,6 +227,28 @@ describe('refine tabs', () => {
     await waitFor(() => expect(prompt.selectionEnd).toBeGreaterThan(0));
     expect(screen.getByText('직접 복사하세요')).toBeTruthy();
     expect(savedRecord(storage).refineState[lesson.id].copies).toHaveLength(1);
+  });
+
+  it('blocks Gemini opening after completion and allows it again in a new round', async () => {
+    const lessonId = 'lesson-01-01-1';
+    const previousOpenings = ['2026-11-30T01:00:00.000Z'];
+    const { storage } = setup({ questions: [startQuestion()], state: { tab: 2, completedAt: '2026-11-30T01:05:00.000Z', aiOpenings: previousOpenings } });
+
+    fireEvent.click(screen.getByRole('link', { name: 'Gemini 열기(새 창)' }));
+
+    expect(screen.getByRole('button', { name: '프롬프트 복사' }).disabled).toBe(true);
+    expect(savedRecord(storage).refineState[lessonId].aiOpenings).toEqual(previousOpenings);
+
+    fireEvent.click(screen.getByRole('tab', { name: /내 질문 다듬기/ }));
+    fireEvent.click(screen.getByRole('button', { name: '한 번 더 다듬기' }));
+    await screen.findByLabelText('나라 목록');
+    fillTab1();
+    openTab2();
+    const link = screen.getByRole('link', { name: 'Gemini 열기(새 창)' });
+    expect(link.getAttribute('aria-disabled')).toBe('false');
+    const openingsAtNewRound = savedRecord(storage).refineState[lessonId].aiOpenings.length;
+    fireEvent.click(link);
+    expect(savedRecord(storage).refineState[lessonId].aiOpenings).toHaveLength(openingsAtNewRound + 1);
   });
 
   it('lets a student add a second candidate from an unnumbered AI answer', async () => {
@@ -253,12 +310,45 @@ describe('refine tabs', () => {
     expect(screen.getByText('처음 질문이나 후보 질문과 같은 문장은 저장할 수 없습니다.')).toBeTruthy();
   });
 
+  it('labels candidate judgments, evidence, map comparisons, and reasons on tab four', () => {
+    const state = {
+      tab: 4, maxTab: 4, aiMode: 'ai', startText: '처음 질문은 무엇일까?',
+      candidates: [{ id: 'c1', text: '두 나라의 차이는 왜 생길까?', answerable: 'partial', stepIds: ['d1'], mapMatch: 'differ', reason: '지도에 두 나라 값의 차이가 드러난다' }],
+      final: { text: '새 최종 질문', changes: ['장소가 구체화되었다'], other: '' },
+    };
+    setup({ state });
+
+    expect(screen.getByText('판단: 일부만')).toBeTruthy();
+    expect(screen.getByText('근거 자료: 국가별 무역 비중 지도')).toBeTruthy();
+    expect(screen.getByText('지도 대조: 다름')).toBeTruthy();
+    expect(screen.getByText('판단 근거: 지도에 두 나라 값의 차이가 드러난다')).toBeTruthy();
+  });
+
   it('locks the central-question option when three questions are already selected', async () => {
     const state = { tab: 4, maxTab: 4, final: { text: '새 최종 질문', changes: ['장소가 구체화되었다'], other: '' } };
     const questions = [1, 2, 3].map((id) => ({ id: `q${id}`, text: `중심 질문 ${id}`, selected: true }));
     setup({ state, questions });
     expect(screen.getByLabelText('중단원 중심 질문에 더하기').disabled).toBe(true);
     expect(screen.getByText('여는 쪽에서 하나를 빼면 더할 수 있습니다')).toBeTruthy();
+  });
+
+  it('shows an already-added final question as selected instead of showing the full-list notice', async () => {
+    const secondPriorityQuestion = { id: 'q-second', text: '두 번째 중심 질문은 무엇일까?', selected: true, origin: 'student', revisions: [] };
+    const { storage, lesson } = setup({ questions: [startQuestion(), secondPriorityQuestion] });
+    await screen.findByLabelText('나라 목록');
+    fillTab1();
+    openTab2();
+    fillTab2AI();
+    goToTab4();
+    fireEvent.change(screen.getByLabelText('최종 질문'), { target: { value: '산업 구조에 따라 두 나라의 무역 비중은 어떻게 달라질까?' } });
+    fireEvent.click(screen.getByLabelText('장소가 구체화되었다'));
+    fireEvent.click(screen.getByLabelText('중단원 중심 질문에 더하기'));
+    fireEvent.click(screen.getByRole('button', { name: '이 절 마치기' }));
+
+    await waitFor(() => expect(savedRecord(storage).refineState[lesson.id].completedAt).toBeTruthy());
+    expect(screen.getByLabelText('중단원 중심 질문에 더하기').checked).toBe(true);
+    expect(screen.queryByText('여는 쪽에서 하나를 빼면 더할 수 있습니다')).toBeNull();
+    expect(screen.getByText('중단원 중심 질문에 더했습니다')).toBeTruthy();
   });
 
   it('does not let a student finish after clearing earlier candidate work', async () => {

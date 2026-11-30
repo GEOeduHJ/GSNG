@@ -60,6 +60,7 @@ describe('teacher guide routine listings', () => {
     const schedule = teacher.split('\n').find((line) => line.startsWith('- 2차시 절 1:'));
     expect(schedule).toBe('- 2차시 절 1: 생각 열기 5분, 본문과 자료 읽기, 핵심 정리 15분, 탭 ① 지도에서 보기 6분, 탭 ② AI와 질문 넓히기 9분, 탭 ③ 지도로 점검하기 9분, 탭 ④ 내 질문 다듬기 6분.');
     expect([...schedule.matchAll(/(\d+)분/gu)].reduce((total, match) => total + Number(match[1]), 0)).toBe(50);
+    expect(teacher).toContain('AI 답이 후보로 잘 나뉘지 않으면 학생이 후보 칸을 직접 고치거나 더합니다.');
     expect(teacher).toContain('「AI 없이 진행」을 선택하고 짝과 후보 질문을 만듭니다.');
     expect(teacher).toContain('AI 답은 학생 결과 파일에 담깁니다.');
     expect(teacher).toContain('외부 AI 서비스에는 학생이 직접 붙여 넣은 내용이 전송됩니다.');

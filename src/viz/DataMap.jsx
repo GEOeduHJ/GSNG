@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BASE_MAP_URL, MAP_COLORS, NO_DATA_COLOR, classBreaks, joinValues, legendLabels, mapOptions, pointCategories, POINT_COLOR, BELOW_COLOR, SPECIAL_COLOR, topValues, countryNames, pointsView } from './mapData.js';
+import { BASE_MAP_URL, MAP_COLORS, NO_DATA_COLOR, classBreaks, joinValues, legendLabels, mapOptions, pointCategories, POINT_COLOR, BELOW_COLOR, SPECIAL_COLOR, topValues, countryNames, pointsView, COUNTRY_HIT_RADII, pickNearestCountry } from './mapData.js';
 import { useJson } from './useJson.js';
 import { ValueTable } from './DataChart.jsx';
 
@@ -84,8 +84,7 @@ export default function DataMap({ url, config = {}, alt, fallback, onInteract, r
             });
           }
           if ((selectable || inspectable) && !points) {
-            map.on('click', 'countries-fill', (event) => {
-              const feature = event.features?.[0];
+            const reportCountry = (feature) => {
               const iso = feature?.properties?.iso_a3;
               if (!iso) return;
               const country = {
@@ -95,7 +94,21 @@ export default function DataMap({ url, config = {}, alt, fallback, onInteract, r
               };
               if (selectable && country.value != null) selectCountryRef.current?.(country.iso);
               if (inspectable) inspectCountryRef.current?.(country);
-            });
+            };
+            if (selectable) {
+              map.on('click', (event) => {
+                const { x, y } = event.point;
+                const hitsByRadius = COUNTRY_HIT_RADII.map((radius) => {
+                  const geometry = radius === 0 ? event.point : [[x - radius, y - radius], [x + radius, y + radius]];
+                  return map.queryRenderedFeatures(geometry, { layers: ['countries-fill'] });
+                });
+                const pointIso = hitsByRadius[0]?.[0]?.properties?.iso_a3;
+                const feature = pickNearestCountry(hitsByRadius, pointIso);
+                if (feature) reportCountry(feature);
+              });
+            } else if (inspectable) {
+              map.on('click', 'countries-fill', (event) => reportCountry(event.features?.[0]));
+            }
             map.on('mouseenter', 'countries-fill', () => { map.getCanvas().style.cursor = 'pointer'; });
             map.on('mouseleave', 'countries-fill', () => { map.getCanvas().style.cursor = ''; });
           }

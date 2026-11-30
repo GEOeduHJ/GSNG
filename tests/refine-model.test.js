@@ -105,6 +105,32 @@ describe('splitCandidates and isVerbatim', () => {
     ]);
   });
 
+  it.each([
+    { name: 'bold numbered lines', start: (number, question) => `**${number}. ${question}**` },
+    { name: 'markdown headings', start: (number, question) => `### ${number}. ${question}` },
+    { name: 'emoji numbered lines', start: (number, question) => `${number}️⃣ ${question}` },
+    { name: 'question-number labels', start: (number, question) => `질문 ${number}: ${question}` },
+    { name: 'asterisk bullets', start: (number, question) => `* ${question}` },
+    { name: 'bold dash bullets', start: (number, question) => `- **${question}**` },
+  ])('splits $name and keeps formatted material notes with each question', ({ start }) => {
+    const answer = [
+      '좋아요! 다음과 같이 바꿔 볼 수 있어요.',
+      start(1, '첫째 질문은 무엇일까?'),
+      '**필요한 자료:** 자료 1',
+      start(2, '둘째 질문은 무엇일까?'),
+      '- 필요한 자료: 자료 2',
+      start(3, '셋째 질문은 무엇일까?'),
+      '(필요한 자료: 자료 3)',
+      '세 질문을 자료와 함께 살펴보세요.',
+    ].join('\n');
+
+    expect(splitCandidates(answer)).toEqual([
+      '첫째 질문은 무엇일까?\n필요한 자료: 자료 1',
+      '둘째 질문은 무엇일까?\n필요한 자료: 자료 2',
+      '셋째 질문은 무엇일까?\n필요한 자료: 자료 3',
+    ]);
+  });
+
   it('keeps an unnumbered answer as one editable candidate', () => {
     expect(splitCandidates('나라별 무역 차이는 왜 생길까?\n다른 산업 구조와 관련이 있을까?')).toEqual([
       '나라별 무역 차이는 왜 생길까?\n다른 산업 구조와 관련이 있을까?',

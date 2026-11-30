@@ -110,25 +110,50 @@ export function buildPrompt(config, state) {
   return { text: parts.map((part) => part.text).join('\n'), parts };
 }
 
-const CANDIDATE_START = /^\s*(?:(?:\d+)[.)]|[-•])\s*(.*?)\s*$/u;
+const CANDIDATE_START = /^\s*(?:(?:\d+)[.)]|[0-9]\uFE0F?\u20E3|질문\s*\d+\s*[:：]|[-*•])\s*(.*?)\s*$/u;
+
+function cleanCandidateText(text) {
+  return String(text ?? '').replace(/\*\*/gu, '').trim();
+}
+
+function candidateStart(line) {
+  const clean = String(line ?? '').trim().replace(/^#{1,6}\s*/u, '').replace(/^\*\*/u, '').replace(/\*\*$/u, '').trim();
+  const match = CANDIDATE_START.exec(clean);
+  return match ? cleanCandidateText(match[1]) : null;
+}
+
+function neededMaterial(line) {
+  const clean = String(line ?? '').trim()
+    .replace(/^[-*•]\s+/u, '')
+    .replace(/\*\*/gu, '')
+    .replace(/^\(\s*/u, '')
+    .replace(/\s*\)\s*$/u, '')
+    .trim();
+  const match = /^필요한\s*자료\s*[:：]\s*(.*?)\s*$/u.exec(clean);
+  return match ? `필요한 자료: ${match[1]}` : null;
+}
 
 export function splitCandidates(aiAnswer) {
   const answer = String(aiAnswer ?? '').trim();
   if (!answer) return [];
   const lines = answer.split(/\r?\n/u);
-  const starts = lines.map((line) => CANDIDATE_START.exec(line));
+  const starts = lines.map(candidateStart);
   if (!starts.some(Boolean)) return [answer];
 
   const candidates = [];
   let current = null;
   for (let index = 0; index < lines.length; index += 1) {
+    const material = neededMaterial(lines[index]);
+    if (current && material) {
+      current.push(material);
+      continue;
+    }
     const match = starts[index];
     if (match) {
       if (current) candidates.push(current.join('\n').trim());
-      current = [match[1]];
+      current = [match];
       continue;
     }
-    if (current && /^\s*필요한 자료\s*[:：]/u.test(lines[index])) current.push(lines[index].trim());
   }
   if (current) candidates.push(current.join('\n').trim());
   return candidates.filter(Boolean).slice(0, 3);

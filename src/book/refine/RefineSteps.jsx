@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Caption } from '../lesson/DataStage.jsx';
 import { useBook } from '../BookContext.jsx';
 import DataMap from '../../viz/DataMap.jsx';
@@ -52,6 +52,8 @@ function TabOne({ lesson, record, state, readonly, routine, changeStart, changeC
   const [base, payload] = data ?? [];
   const options = data ? countryOptions(base, payload) : [];
   const [countryToAdd, setCountryToAdd] = useState('');
+  const [countryNotice, setCountryNotice] = useState('');
+  const noticeTimeoutRef = useRef(null);
   const choices = selectedQuestions(record);
   const opener = routineForSlot(book, lesson, 'opener');
   const wonderId = opener?.steps?.find((step) => step.toQuestion)?.id;
@@ -60,20 +62,46 @@ function TabOne({ lesson, record, state, readonly, routine, changeStart, changeC
   const isNew = !state.startQuestionId && !isWonder;
   const selectedIsos = state.countries.map((country) => country.iso);
 
-  function toggleCountry(iso) {
+  useEffect(() => () => {
+    if (noticeTimeoutRef.current) clearTimeout(noticeTimeoutRef.current);
+  }, []);
+
+  function showCountryNotice(message) {
+    if (noticeTimeoutRef.current) clearTimeout(noticeTimeoutRef.current);
+    setCountryNotice(message);
+    noticeTimeoutRef.current = setTimeout(() => {
+      setCountryNotice('');
+      noticeTimeoutRef.current = null;
+    }, 2500);
+  }
+
+  function addCountry(iso) {
+    if (readonly) return;
     const option = options.find((item) => item.iso === iso);
     if (!option || option.value == null) return;
     if (state.countries.some((country) => country.iso === iso)) {
-      changeCountries(state.countries.filter((country) => country.iso !== iso));
+      showCountryNotice('이미 고른 나라입니다');
       return;
     }
-    if (state.countries.length >= lesson.refine.countries.max) return;
+    const maxCountries = Number(lesson.refine.countries.max ?? 3);
+    if (state.countries.length >= maxCountries) {
+      showCountryNotice(`최대 ${maxCountries}개까지 고를 수 있습니다`);
+      return;
+    }
+    if (noticeTimeoutRef.current) clearTimeout(noticeTimeoutRef.current);
+    noticeTimeoutRef.current = null;
+    setCountryNotice('');
     changeCountries([...state.countries, { iso, name: option.name, value: option.value, year: payload?.year ?? null }]);
+  }
+
+  function removeCountry(iso) {
+    if (readonly) return;
+    changeCountries(state.countries.filter((country) => country.iso !== iso));
   }
 
   function addSelectedCountry() {
     if (!countryToAdd) return;
-    toggleCountry(countryToAdd);
+    addCountry(countryToAdd);
     setCountryToAdd('');
   }
 
@@ -89,7 +117,7 @@ function TabOne({ lesson, record, state, readonly, routine, changeStart, changeC
     <div className="refine-step">
       <RoutineHeading routine={routine} />
       <div className="refine-map-layout">
-        <MapPanel step={mapStep} manifest={book.manifest} selectable selected={selectedIsos} onSelectCountry={toggleCountry} />
+        <MapPanel step={mapStep} manifest={book.manifest} selectable selected={selectedIsos} onSelectCountry={addCountry} />
         <div className="refine-country-picker">
           <label htmlFor={`refine-country-${lesson.id}`}>나라 목록</label>
           <div className="refine-country-controls">
@@ -102,10 +130,11 @@ function TabOne({ lesson, record, state, readonly, routine, changeStart, changeC
             <button className="button secondary" type="button" disabled={readonly || !countryToAdd || state.countries.length >= lesson.refine.countries.max} onClick={addSelectedCountry}>나라 고르기</button>
           </div>
           <p className="hint">자료 없음인 나라는 고를 수 없습니다.</p>
+          {countryNotice && <p className="notice" role="status">{countryNotice}</p>}
           <ul className="refine-country-list" aria-label="지도에서 고른 나라와 값">
             {state.countries.map((country) => <li key={country.iso}>
               {country.name} {formatValue(country.value, mapStep.config?.unit)}
-              <button className="text-button" type="button" disabled={readonly} aria-label={`${country.name} 빼기`} onClick={() => toggleCountry(country.iso)}>빼기</button>
+              <button className="text-button" type="button" disabled={readonly} aria-label={`${country.name} 빼기`} onClick={() => removeCountry(country.iso)}>빼기</button>
             </li>)}
           </ul>
         </div>
@@ -149,6 +178,7 @@ function TabTwo({ lesson, state, readonly, routine, updateState, onNext }) {
   const promptBlanks = lesson.refine.prompt.blanks ?? [];
 
   async function copyPrompt() {
+    if (readonly) return;
     const copiedAt = new Date().toISOString();
     updateState((current) => ({ ...current, copies: [...current.copies, copiedAt] }));
     try {
@@ -200,7 +230,13 @@ function TabTwo({ lesson, state, readonly, routine, updateState, onNext }) {
       <PromptPreview config={lesson.refine} state={state} />
       <div className="row-actions refine-actions">
         <button className="button" type="button" disabled={readonly || !canCopy(state, lesson.refine)} onClick={copyPrompt}>프롬프트 복사</button>
-        <a href={lesson.refine.aiLink.url} target="_blank" rel="noreferrer noopener" onClick={() => updateState((current) => ({ ...current, aiOpenings: [...current.aiOpenings, new Date().toISOString()] }))}>
+        <a role="link" className={readonly ? 'is-disabled' : undefined} href={readonly ? undefined : lesson.refine.aiLink.url} target="_blank" rel="noreferrer noopener" aria-disabled={readonly} tabIndex={readonly ? -1 : undefined} onClick={(event) => {
+          if (readonly) {
+            event.preventDefault();
+            return;
+          }
+          updateState((current) => ({ ...current, aiOpenings: [...current.aiOpenings, new Date().toISOString()] }));
+        }}>
           {lesson.refine.aiLink.label} 열기(새 창)
         </a>
       </div>
@@ -311,12 +347,12 @@ function TabThree({ lesson, state, readonly, routine, updateState, onNext }) {
   );
 }
 
-function TabFour({ lesson, state, readonly, routine, updateState, onFinish, onNextRound, priorityCount }) {
+function TabFour({ lesson, state, readonly, routine, updateState, onFinish, onNextRound, priorityCount, finalQuestionSelected }) {
   const text = state.final?.text ?? '';
   const copiedQuestion = isVerbatim(text, [state.startText, ...(state.candidates ?? []).map((candidate) => candidate.text)]);
   const changes = state.final?.changes ?? [];
   const canFinish = canFinishRefine(state, lesson.refine);
-  const priorityFull = priorityCount >= 3;
+  const priorityFull = priorityCount >= 3 && !finalQuestionSelected;
 
   function setFinal(change) {
     updateState((current) => ({ ...current, final: { ...current.final, ...change } }));
@@ -330,8 +366,13 @@ function TabFour({ lesson, state, readonly, routine, updateState, onFinish, onNe
         <section><h3>후보 질문</h3>
           <ul>{(state.candidates ?? []).map((candidate) => <li key={candidate.id}>
             <p>{candidate.text}</p>
-            {candidate.answerable && <p>{ANSWERABLE.find((item) => item.value === candidate.answerable)?.label}</p>}
-            {candidate.reason && <p>{candidate.reason}</p>}
+            {candidate.answerable && <p>판단: {ANSWERABLE.find((item) => item.value === candidate.answerable)?.label}</p>}
+            {candidate.stepIds?.length > 0 && <p>근거 자료: {candidate.stepIds.map((stepId) => {
+              const step = lesson.steps.find((item) => item.id === stepId);
+              return step?.label || step?.caption;
+            }).filter(Boolean).join(' · ')}</p>}
+            {state.aiMode === 'ai' && candidate.mapMatch && <p>지도 대조: {MAP_MATCH.find((item) => item.value === candidate.mapMatch)?.label}</p>}
+            {candidate.reason && <p>판단 근거: {candidate.reason}</p>}
             {!readonly && <button className="button secondary" type="button" onClick={() => setFinal({ text: candidate.text })}>후보를 바탕으로 고쳐 쓰기</button>}
           </li>)}</ul>
         </section>
@@ -354,8 +395,9 @@ function TabFour({ lesson, state, readonly, routine, updateState, onFinish, onNe
       </div>
       <TextField label="다음에 탐구할 질문" value={state.nextQuestion} disabled={readonly} onChange={(nextQuestion) => updateState((current) => ({ ...current, nextQuestion }))} />
       <label className="choice refine-priority-choice">
-        <input type="checkbox" aria-label="중단원 중심 질문에 더하기" checked={Boolean(state.addToPriority)} disabled={readonly || priorityFull} onChange={(event) => updateState((current) => ({ ...current, addToPriority: event.target.checked }))} />중단원 중심 질문에 더하기
+        <input type="checkbox" aria-label="중단원 중심 질문에 더하기" checked={Boolean(state.addToPriority || finalQuestionSelected)} disabled={readonly || priorityFull} onChange={(event) => updateState((current) => ({ ...current, addToPriority: event.target.checked }))} />중단원 중심 질문에 더하기
       </label>
+      {readonly && finalQuestionSelected && <p className="notice" role="status">중단원 중심 질문에 더했습니다</p>}
       {priorityFull && <p className="hint">여는 쪽에서 하나를 빼면 더할 수 있습니다</p>}
       {readonly ? <>
         <p className="hint">마무리 쪽 「학습 중 생긴 질문」과 「질문 다시 다듬기」에서 다시 볼 수 있습니다</p>
@@ -370,5 +412,6 @@ export default function RefineSteps(props) {
   if (state.tab === 1) return <TabOne {...props} />;
   if (state.tab === 2) return <TabTwo {...props} />;
   if (state.tab === 3) return <TabThree {...props} />;
-  return <TabFour {...props} />;
+  const finalQuestionSelected = (props.record.questions ?? []).some((question) => question.id === state.finalQuestionId && question.selected);
+  return <TabFour {...props} finalQuestionSelected={finalQuestionSelected} />;
 }
