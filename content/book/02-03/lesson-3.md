@@ -91,6 +91,26 @@ activity:
         action: 참여 경험과 운영의 어려움을 확인해 다음 계획에 반영한다.
 keyTerms: [religion-and-everyday-life, religious-landscape, cultural-diversity]
 sourceIds: [pew-global-religious-change-2025, geonames-gazetteer, harvard-pluralism-religion-guidelines, harvard-pluralism-islamic-practices, harvard-pluralism-salat, harvard-pluralism-halal-food, harvard-pluralism-ramadan, harvard-pluralism-hijab, harvard-pluralism-shabbat, harvard-pluralism-buddhist-vegetarianism, queensland-health-hindu-dietary-practices, harvard-pluralism-advent-christmas, harvard-pluralism-divali, harvard-pluralism-buddha-birthday, harvard-pluralism-passover, harvard-pluralism-changing-religious-landscape, harvard-pluralism-jerusalem, harvard-pluralism-varanasi, unesco-religious-sacred-heritage, unesco-sustainable-tourism]
+lessonFlow:
+  routine:
+    id: circle-of-viewpoints
+    steps:
+    - 가상 학교 행사 상황과 관련 자료를 읽는다
+    - 학생·가족·운영자 등 다양한 관점을 나열한다
+    - 한 관점의 관심과 질문을 적는다
+    - 학교 행사 안내문에 배려와 근거를 반영한다.
+    dataStatus: '기존: 종교 인구 비율 지도. 추가: 가상 학교 상황과 신뢰할 만한 생활 사례.'
+  reading:
+    instruction: 종교 관습이 식사·의복·시간·축제와 지역 경관에 나타나는 사례를 설명하고, 학교와 지역에서 종교가 다른 사람들의 참여를 돕는 방안을 제안할 수 있다.
+  data:
+    instruction: 가상 학교 행사 상황과 관련 자료를 읽는다
+    status: '기존: 종교 인구 비율 지도. 추가: 가상 학교 상황과 신뢰할 만한 생활 사례.'
+  digital:
+    activity: 관점 카드를 배열하고 근거가 담긴 학교 행사 안내문을 작성한다.
+    result: 근거를 담은 학교 행사 안내문
+    availability: '현재 제공: 가상 학교 행사 관점 카드를 추가·편집하고, 카드별 역할·우려·실제 선택·학생 이유와 최종 선택을 작성·저장한다. 역할은 종교 공동체나 실제 학생의 의견을 대표하지 않는다. 종교 인구 비율 자료는 맥락을 살피는 보조 자료이며 개인의 행사 선택을 설명하지 않는다.'
+    aiPrompt: 가상 행사 안내문 [ ]에서 더 확인해야 할 배려 요구를 질문으로 제안해 줘.
+
 ---
 ## 종교와 생활 관습
 

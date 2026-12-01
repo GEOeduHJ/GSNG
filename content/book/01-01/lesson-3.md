@@ -90,6 +90,26 @@ activity:
         action: 책임 있는 조달과 정보 공개의 공통 기준을 마련한다.
 keyTerms: [scale, interdependence, world-citizenship]
 sourceIds: [unesco-gced, world-bank-trade-share, world-bank-internet-use, us-census-apparel-imports]
+lessonFlow:
+  routine:
+    id: step-in-step-out-step-back
+    steps:
+    - 가상 학교 구매 협의에서 한 참여자를 고른다
+    - 그 인물의 처지를 자료와 가정으로 나눠 적는다
+    - 이해하려면 더 필요한 정보를 질문한다
+    - 나의 관점과 결정 권한의 한계를 돌아본다.
+    dataStatus: '기존: 의류 원산지·가상 학교 구매 협의. 추가: 실제 노동 조건을 다룰 경우 검증된 증언.'
+  reading:
+    instruction: 세계적 관계를 공간 규모와 행위자의 관점에서 살피고 근거에 따라 공동의 실천을 제안할 수 있다.
+  data:
+    instruction: 가상 학교 구매 협의에서 한 참여자를 고른다
+    status: '기존: 의류 원산지·가상 학교 구매 협의. 추가: 실제 노동 조건을 다룰 경우 검증된 증언.'
+  digital:
+    activity: 가상 행위자와 장소의 관계를 자료와 결과 입력란에 정리하고, 결정 권한과 근거를 기록한다.
+    result: 결정 권한과 자료 근거 기록
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 가상 학교 구매 협의에서 [역할]이 제기할 질문을 만들어 줘. 실제 노동자 증언처럼 쓰지 말아 줘.
+
 ---
 ## 다중 스케일 관점
 

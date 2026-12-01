@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { buildChartOption, chartHeader, chartRows, compactNumber } from '../src/viz/chartData.js';
 import { classBreaks, joinValues, legendLabels, formatNumber, pointCategories, countryNames, pointsView, mapOptions } from '../src/viz/mapData.js';
-import DataStage from '../src/book/lesson/DataStage.jsx';
+import DataStage, { linkedEuroMapNote } from '../src/book/lesson/DataStage.jsx';
 import DataMap from '../src/viz/DataMap.jsx';
 import LessonSpread from '../src/book/lesson/LessonSpread.jsx';
 import { BookProvider } from '../src/book/BookContext.jsx';
@@ -202,6 +202,13 @@ describe('number display', () => {
 });
 
 describe('DataStage', () => {
+  it('describes Malta as absent from map geometry and picker while pointing to the accession table', () => {
+    const note = linkedEuroMapNote(2025);
+    expect(note).toContain('몰타는 지도 도형과 국가 선택 목록에 없으며');
+    expect(note).toContain('아래 유로 도입국 표에서 확인할 수 있습니다');
+    expect(note).not.toContain('국가 선택 목록에는 있으나');
+  });
+
   it('data stage falls back on fetch failure', async () => {
     vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('offline'))));
     const step = { id: 's2', type: 'chart', data: '/data/x.json', caption: '무역 비중', source: 'wdi', alt: '무역 비중이 늘어난 그래프', config: { kind: 'line' }, schematic: false, concepts: [] };

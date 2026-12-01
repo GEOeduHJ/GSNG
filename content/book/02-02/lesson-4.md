@@ -77,6 +77,26 @@ activity:
       - { id: participation, label: 주민과 이용자의 의견·참여 절차 }
 keyTerms: [human-environment-interaction, development-conservation-conflict, sustainable-use]
 sourceIds: [unesco-sagarmatha, unesco-sagarmatha-decision-2025, world-bank-wdi-02-02, unep-mangrove-forests, gold-coast-dune-management, unesco-pamukkale]
+lessonFlow:
+  routine:
+    id: tug-of-war
+    steps:
+    - 가상 관광 관리 상황을 읽는다
+    - 개발·보전을 지지하는 이유를 양쪽에 놓고 강도를 비교한다
+    - 양쪽의 이유를 바꿀 수 있는 정보를 질문한다
+    - 관리 방안을 근거와 함께 제안한다.
+    dataStatus: '기존: 사가르마타 위치·방문객 자료. 추가: 실제 관리와 이해관계 자료; 가상 상황은 별도 표시.'
+  reading:
+    instruction: 관광 이용의 경제·생활 효과와 보전 과제를 비교하고, 근거와 주민 참여를 반영한 지속가능한 이용 방안을 제안할 수 있다.
+  data:
+    instruction: 가상 관광 관리 상황을 읽는다
+    status: '기존: 사가르마타 위치·방문객 자료. 추가: 실제 관리와 이해관계 자료; 가상 상황은 별도 표시.'
+  digital:
+    activity: 개발과 보전의 이유를 각각 기록하고, 근거와 관리 방안을 카드로 정리한다.
+    result: 근거를 포함한 가상 관리 방안 카드
+    availability: '현재 제공: 개발·이용과 보전 양쪽의 이유를 직접 추가하고 강도·근거를 적으며, 가장 강한 이유·불확실성·판단·관리 방안을 저장한다. 이유와 상황은 학생이 만드는 토론 기록으로 실제 주민 발언이나 현장 관리 자료가 아니다. 방문객·보호 지역 통계는 보조 자료로 살펴볼 수 있다.'
+    aiPrompt: 가상의 관광 관리안 [ ]에서 고려하지 못한 이해관계자의 질문을 제안해 줘.
+
 ---
 ## 지형 활용을 둘러싼 가치와 이해관계
 

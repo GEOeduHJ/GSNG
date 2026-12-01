@@ -72,6 +72,26 @@ activity:
       - { id: limits, label: 원인을 설명하는 데 더 필요한 자료 }
 keyTerms: [global-value-chain, glocalization, spatial-inequality]
 sourceIds: [world-bank-wdi-catalog, world-bank-extreme-poverty-lines-2025, world-bank-wdr-2020-gvc, unctad-state-of-commodity-dependence-2023, unctad-trade-diversification-2018]
+lessonFlow:
+  routine:
+    id: ways-things-can-be-complex
+    steps:
+    - GDP·FDI·극빈율 지도를 비교한다
+    - 적용할 복잡성 유형을 공식 도표에서 고른다
+    - 여러 요소·관점·시간 변화 중 자료로 확인할 수 있는 관계를 그린다
+    - 반례와 미확인 관계를 적는다.
+    dataStatus: '기존: GDP·FDI·극빈율 지도. 추가: 역사·교육·노동 자료.'
+  reading:
+    instruction: 글로벌 가치사슬에서 부가가치가 나뉘는 방식과 소득·빈곤 격차의 원인을 설명할 수 있다.
+  data:
+    instruction: GDP·FDI·극빈율 지도를 비교한다
+    status: '기존: GDP·FDI·극빈율 지도. 추가: 역사·교육·노동 자료.'
+  digital:
+    activity: 서로 다른 지표의 지도를 비교하고, 확인된 관계와 가설을 구분해 단일 원인 설명의 한계를 적는다.
+    result: 근거·가설을 구분한 개념 관계도
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 내 관계도 [ ]에서 근거가 있는 연결과 가설을 구분할 질문을 제안해 줘.
+
 ---
 ## 글로벌 가치사슬과 공간적 분업
 

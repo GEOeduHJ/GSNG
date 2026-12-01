@@ -86,6 +86,15 @@ describe('table of contents', () => {
   });
 });
 
+describe('routine procedure coverage', () => {
+  it('restores the missing middle, reflection, and new-story steps without changing existing IDs', () => {
+    const routines = parseYaml(readFileSync(resolve(process.cwd(), 'content/routines.yaml'), 'utf8')).routines;
+    expect(routines['options-diamond'].steps.map((step) => step.id)).toEqual(['option-a', 'option-b', 'middle', 'both', 'choice']);
+    expect(routines['projecting-across-time'].steps.map((step) => step.id)).toEqual(['before', 'past', 'present', 'future', 'now']);
+    expect(routines['unveiling-stories'].steps.map((step) => step.id)).toEqual(['story', 'human', 'world', 'new', 'untold']);
+  });
+});
+
 describe('lesson body', () => {
   it('splits ## headings into sections and lifts [[id]] markers into refs', () => {
     const { sections, paragraphs } = parseLessonBody('## 가\n첫 문단 [[d1]]\n\n둘째 문단\n\n## 나\n셋째 [[d2]] [[d3]]');
@@ -126,6 +135,13 @@ describe('lesson body', () => {
 });
 
 describe('lesson routines', () => {
+  it('passes lessonFlow instructional metadata through to the lesson object', () => {
+    const lessonFlow = { routine: { id: 'see-think-wonder', steps: ['관찰', '질문'], dataStatus: '기존 자료' }, reading: { instruction: '본문 읽기' }, data: { instruction: '지도를 살핀다', status: '기존 자료' }, digital: { activity: '값 비교', result: '근거 카드', aiPrompt: '추가 질문' } };
+    const withFlow = parseLesson(`---\ntitle: t\nlessonFlow: ${JSON.stringify(lessonFlow)}\n---\n## 가\n문단`, { unitId: '03-01', index: 1 });
+    expect(withFlow.lessonFlow).toEqual(lessonFlow);
+    expect(parseLesson('---\ntitle: t\n---\n문단', { unitId: '03-01', index: 1 }).lessonFlow).toBeNull();
+  });
+
   it('parses lesson routines and defaults to {}', () => {
     const withRoutines = parseLesson('---\ntitle: t\nroutines:\n  opener: { id: see-think-wonder, prompt: 열기 }\n---\n## 가\n문단', { unitId: '03-01', index: 1 });
     expect(withRoutines.routines).toEqual({ opener: { id: 'see-think-wonder', prompt: '열기' } });

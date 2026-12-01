@@ -77,6 +77,26 @@ activity:
       - { id: more-data, label: 교역 상대국 자료가 더 필요 }
 keyTerms: [energy-system, interdependence, spatial-inequality]
 sourceIds: [eia-energy-sources, eia-energy-use-sectors, eia-energy-environment, iea-energy-security-glossary]
+lessonFlow:
+  routine:
+    id: claim-support-question
+    steps:
+    - 에너지 생산과 순수입 지도를 본다
+    - 생산·소비의 공간적 차이를 주장한다
+    - 지표와 국가별 값을 근거로 든다
+    - 실제 수송 경로를 확인할 자료를 질문한다.
+    dataStatus: '기존: 생산 상위국 그래프·순수입 지도. 추가: 국가 간 거래 흐름 자료.'
+  reading:
+    instruction: 주요 화석 연료의 생산 지역과 소비·교역의 연결을 살펴보고, 에너지 공급과 이용의 공간적 차이를 설명할 수 있다.
+  data:
+    instruction: 에너지 생산과 순수입 지도를 본다
+    status: '기존: 생산 상위국 그래프·순수입 지도. 추가: 국가 간 거래 흐름 자료.'
+  digital:
+    activity: 지도와 그래프를 연결해 지표별 설명 카드를 쓴다.
+    result: 지표별 에너지 생산·순수입 설명 카드
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 내 설명 [ ]이 순수입 지표로 확인되는 내용인지 점검해 줘.
+
 ---
 ## 화석 연료의 생산과 이용
 

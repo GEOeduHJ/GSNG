@@ -65,6 +65,26 @@ activity:
       - { id: transport, label: 국경을 넘는 대기·해양 오염 }
 keyTerms: [environmental-problem, human-environment-interaction, scale]
 sourceIds: [noaa-global-temperature, wdi-forest-area, wdi-pm25-exposure, who-pm25-health-2024, ipcc-ar6-syr-2023, ipcc-ar6-wgii-2022, unccd-desertification-faq, unece-transboundary-air-pollution, unep-marine-litter-report, fao-forest-deforestation-drivers]
+lessonFlow:
+  routine:
+    id: claim-support-question
+    steps:
+    - 기온 편차·산림·초미세먼지 자료를 공간 범위별로 읽는다
+    - 한 환경 문제의 공간적 특징을 주장한다
+    - 자료의 지역·시기·단위를 근거로 든다
+    - 다른 규모에서 확인할 질문을 적는다.
+    dataStatus: '기존: 전 지구 기온 편차·산림·초미세먼지 자료. 추가: 지표 간 관계를 설명할 자료.'
+  reading:
+    instruction: 세계 환경 문제의 원인과 영향을 공간 규모에 따라 구분하고 기후 변화, 토지 황폐화, 오염의 사례를 설명할 수 있다.
+  data:
+    instruction: 기온 편차·산림·초미세먼지 자료를 공간 범위별로 읽는다
+    status: '기존: 전 지구 기온 편차·산림·초미세먼지 자료. 추가: 지표 간 관계를 설명할 자료.'
+  digital:
+    activity: 그래프와 지도를 규모별로 분류하고 근거와 한계를 적는다.
+    result: 공간 규모별 근거와 한계 기록
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 내 주장 [ ]에서 서로 다른 지표를 인과관계로 연결한 부분이 있는지 질문해 줘.
+
 ---
 ## 환경 문제의 공간 규모
 

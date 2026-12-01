@@ -58,6 +58,26 @@ activity:
       - { id: sales-service, label: 판매·서비스 }
 keyTerms: [transnational-corporation, global-value-chain, glocalization]
 sourceIds: [world-bank-wdi-catalog, oecd-tiva, world-bank-wdr-2020-gvc, samsung-vietnam-spatial-division, mcdonalds-korea-bulgogi]
+lessonFlow:
+  routine:
+    id: parts-people-interactions
+    steps:
+    - 가상 기업의 가치사슬을 본다
+    - 연구·생산·판매 기능을 분해한다
+    - 관련 사람과 기관을 찾는다
+    - 가상 입지와 흐름을 연결하고 이유를 쓴다.
+    dataStatus: '기존: 가치사슬 개념도·가상 기업 활동. 추가: 실제 기업 사례를 쓸 경우 공급망 출처.'
+  reading:
+    instruction: 초국적 기업의 성장과 기능별 입지를 이해하고, 투자 흐름이 여러 지역을 연결하는 방식을 설명할 수 있다.
+  data:
+    instruction: 가상 기업의 가치사슬을 본다
+    status: '기존: 가치사슬 개념도·가상 기업 활동. 추가: 실제 기업 사례를 쓸 경우 공급망 출처.'
+  digital:
+    activity: 가상 기업의 연구·생산·판매지 후보와 입지 이유를 결과 입력란에 기록한다. 실제 기업의 공급망이나 지도 배치 자료는 포함하지 않는다.
+    result: 가상 가치사슬 관계망과 입지 이유
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 가상 가치사슬 [ ]에서 각 입지 결정의 장단점과 확인할 자료를 질문해 줘.
+
 ---
 ## 초국적 기업의 성장과 기능별 입지
 

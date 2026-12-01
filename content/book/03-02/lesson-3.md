@@ -60,6 +60,25 @@ sourceIds: [fao-food-security-dimensions, undrop-food-sovereignty, fao-food-loss
 illustration:
   src: /images/03-02/local-food-sharing.webp
   alt: 이웃들이 공동 텃밭을 가꾸고 수확한 채소와 모종을 서로 나눈다.
+lessonFlow:
+  routine:
+    id: circles-of-action
+    steps:
+    - 식량 안보 자료와 해결 사례를 확인한다
+    - 가까운 사람들과 할 수 있는 일, 학교·지역에서 할 수 있는 일, 더 넓은 세계와 연결해 할 수 있는 일을 각각 적는다
+    - 한 행동의 근거와 한계를 검토한다.
+    dataStatus: '기존: 한국 곡물 자급률 그래프. 추가: 식량 접근성과 정책 사례.'
+  reading:
+    instruction: 식량 안보를 높이는 국제·국가·지역의 방안을 살펴보고, 안정성·비용·환경·농가와 소비자 관점에서 대안을 평가할 수 있다.
+  data:
+    instruction: 식량 안보 자료와 해결 사례를 확인한다
+    status: '기존: 한국 곡물 자급률 그래프. 추가: 식량 접근성과 정책 사례.'
+  digital:
+    activity: 규모별 실천 카드를 만들고 근거를 붙여 포스터 문구를 완성한다.
+    result: 규모별 실천 카드와 근거를 담은 포스터 문구
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 내 실천안 [ ]에서 개인 행동과 제도적 책임을 함께 고려할 질문을 제안해 줘.
+
 ---
 ## 식량 안보와 식량 주권
 

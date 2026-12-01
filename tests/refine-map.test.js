@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { countryOptions, formatValue, pickCountry, pickNearestCountry } from '../src/viz/mapData.js';
+import { countryOptions, formatValue, joinValues, pickCountry, pickNearestCountry } from '../src/viz/mapData.js';
 
 const baseGeojson = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/base/countries-110m.geojson'), 'utf8'));
 const tradePayload = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/01-01/trade-share-map.json'), 'utf8'));
@@ -17,6 +17,28 @@ describe('refine map options', () => {
   it('formats map values to one decimal place with the configured unit', () => {
     expect(formatValue(82.258, '%')).toBe('82.3%');
     expect(formatValue(null, '%')).toBe('자료 없음');
+  });
+});
+
+describe('map value validity', () => {
+  const geojson = { features: ['EMPTY', 'BAD', 'ZERO', 'VALID'].map((iso) => ({ properties: { iso_a3: iso } })) };
+  const values = { EMPTY: '', BAD: 'not a number', ZERO: 0, VALID: '23.5' };
+
+  it('keeps empty and invalid source values as missing while retaining zero and valid numbers', () => {
+    const joined = joinValues(geojson, values);
+    const byIso = Object.fromEntries(joined.features.map((feature) => [feature.properties.iso_a3, feature.properties.value]));
+    expect(byIso).toEqual({ EMPTY: null, BAD: null, ZERO: 0, VALID: 23.5 });
+  });
+
+  it('offers and selects only countries with finite numeric values, including zero', () => {
+    const options = countryOptions(geojson, { values });
+    expect(options.filter(({ value }) => value != null).map(({ iso, value }) => [iso, value]).sort(([a], [b]) => a.localeCompare(b))).toEqual([['VALID', 23.5], ['ZERO', 0]].sort(([a], [b]) => a.localeCompare(b)));
+    const picked = pickCountry([
+      { properties: { iso_a3: 'EMPTY', value: '' } },
+      { properties: { iso_a3: 'BAD', value: Number.NaN } },
+      { properties: { iso_a3: 'ZERO', value: 0 } },
+    ]);
+    expect(picked.properties.iso_a3).toBe('ZERO');
   });
 });
 

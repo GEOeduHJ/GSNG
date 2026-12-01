@@ -53,6 +53,26 @@ activity:
       - { id: additional-data, label: 서비스와 대응을 위해 더 확인할 자료 }
 keyTerms: [spatial-data, geospatial-technology]
 sourceIds: [daejeon-seogu-bus-stops, usgs-fdsn-earthquake-catalog, hot-nepal-2015-annual-report]
+lessonFlow:
+  routine:
+    id: parts-people-interactions
+    steps:
+    - 가상 동네 지도에서 편의·위험 지점을 표시한다
+    - 지도와 정보의 구성 요소를 찾는다
+    - 이용자·제작자·주민을 적는다
+    - 정보 입력과 활용이 사람에게 미치는 영향을 연결한다.
+    dataStatus: '기존: 버스 정류장 지도. 추가: 가상 동네 지도와 출처 확인된 커뮤니티 매핑 사례.'
+  reading:
+    instruction: 위치 기반 서비스와 시민 참여 지도, 재난 대응 사례를 통해 지리정보기술이 사람과 지역을 연결하는 방식을 설명할 수 있다.
+  data:
+    instruction: 가상 동네 지도에서 편의·위험 지점을 표시한다
+    status: '기존: 버스 정류장 지도. 추가: 가상 동네 지도와 출처 확인된 커뮤니티 매핑 사례.'
+  digital:
+    activity: 실제로 제공된 위치 자료를 비교하고, 편의·위험 지점 후보와 이용자별 영향을 결과물에 적는다.
+    result: 가상 지도 표시와 이용자별 영향 기록
+    availability: '현재 제공: 창작된 가상 동네 격자에서 편의·주의 범례를 고르고 위치를 표시하며 이용자 영향 기록을 입력·저장한다. 이 격자는 실제 지역 자료나 현장 위험 판정이 아니다. 연결 자료 비교와 자료별 관찰 기록, 기존 결과물 입력·저장도 제공한다.'
+    aiPrompt: 가상 지도 [설명]의 이용자가 다를 때 생길 질문을 제안해 줘.
+
 ---
 ## 일상생활의 위치 기반 서비스
 

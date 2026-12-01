@@ -48,7 +48,11 @@ export default function LessonReading({ unit, lesson, wide, selectedId, onSelect
         <aside className="opener" aria-label="생각 열기">
           <p className="opener-label">생각 열기</p>
           <p>{lesson.opener}</p>
-          <RoutineCard unit={unit} lesson={lesson} slot="opener" routine={routineForSlot(book, lesson, 'opener')} showQuestionContext={false} />
+          {lesson.lessonFlow ? <details className="legacy-routine-disclosure">
+            <summary>기존 생각 열기 루틴 · 선택 입력 및 저장 응답</summary>
+            <p className="hint">기존 응답은 보존되어 있습니다. 이 절의 중심 루틴 답변은 3단계에서 따로 기록합니다.</p>
+            <RoutineCard unit={unit} lesson={lesson} slot="opener" routine={routineForSlot(book, lesson, 'opener')} showQuestionContext={false} />
+          </details> : <RoutineCard unit={unit} lesson={lesson} slot="opener" routine={routineForSlot(book, lesson, 'opener')} showQuestionContext={false} />}
         </aside>
       )}
       <div className="prose">

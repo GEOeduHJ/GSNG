@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react';
 
 const cache = new Map();
 
+export function clearJsonCache() {
+  cache.clear();
+}
+
 export function loadJson(url) {
   if (!cache.has(url)) {
     const promise = fetch(url).then((response) => {

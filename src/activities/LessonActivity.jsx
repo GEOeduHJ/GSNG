@@ -21,10 +21,14 @@ const LessonActivity = forwardRef(function LessonActivity({ unit, lesson }, ref)
   });
   return (
     <section className="activity" ref={ref} aria-labelledby={`act-${lesson.id}`}>
-      <h2 id={`act-${lesson.id}`}>내 질문으로 자료 읽기</h2>
+      <h2 id={`act-${lesson.id}`}>{lesson.lessonFlow ? '기존 질문으로 자료 읽기' : '내 질문으로 자료 읽기'}</h2>
       <p className="hint">선택한 질문을 중심으로 자료와 기본 루틴의 응답을 살펴봅니다. 루틴이나 활동 응답을 근거 초안에 불러와 확인·수정한 뒤 질문에 붙일 수 있습니다.</p>
       <SelectedQuestionContext record={record} />
-      <RoutineCard unit={unit} lesson={lesson} slot="inquiry" routine={routine} showQuestionContext={false} />
+      {lesson.lessonFlow ? <details className="legacy-routine-disclosure">
+        <summary>기존 탐구 루틴 · 선택 입력 및 저장 응답</summary>
+        <p className="hint">기존 inquiry 기록은 유지됩니다. 이 절의 중심 루틴 답변은 3단계의 별도 입력란을 사용합니다.</p>
+        <RoutineCard unit={unit} lesson={lesson} slot="inquiry" routine={routine} showQuestionContext={false} />
+      </details> : <RoutineCard unit={unit} lesson={lesson} slot="inquiry" routine={routine} showQuestionContext={false} />}
       {Template && (
         <div className="activity-task">
           {fictional && <FictionalNote />}

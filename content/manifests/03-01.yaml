@@ -51,22 +51,23 @@ items:
       217개 국가·경제 코드에 값이 있다.
 
   - id: u0301-population-pyramid-kor
-    path: /data/03-01/pyramid-kor-2024.json
-    title: 대한민국 인구 피라미드, 2024년 중위 변이 전망
+    path: /data/03-01/population-pyramid-kor-series.json
+    title: 대한민국 인구 피라미드, 1990·2000·2010·2020년 추계와 2024년 중위 변이 전망
     organization: United Nations, Department of Economic and Social Affairs, Population Division
     url: https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_PopulationByAge5GroupSex_Medium.csv.gz
-    retrievedAt: '2026-11-27'
+    retrievedAt: '2026-12-01'
     license: CC BY 3.0 IGO
     attribution: >-
       United Nations, Department of Economic and Social Affairs, Population Division (2024),
-      World Population Prospects 2024, CC BY 3.0 IGO. Modified: grouped ages into five-year
-      bands and converted each sex-age count to a percentage of total population.
+      World Population Prospects 2024, CC BY 3.0 IGO. Modified: selected 1990, 2000, 2010, 2020
+      and 2024; grouped ages into five-year bands and converted sex-age counts to a percentage
+      of that year's total population.
     script: scripts/data/03-01/wpp2024_pyramids.py
     unit: '% of total population'
     year: 2024
     summary: >-
-      WPP 2024 중위 변이 전망에서 0–4세 남아는 전체 인구의 1.273273%, 여아는 1.206607%,
-      65–69세 남성은 3.269634%이다. 모든 성별·연령 값은 2024년 전체 인구 대비 비율이다.
+      1990·2000·2010·2020년 추계와 2024년 중위 변이 전망을 포함한다. 2024년 0–4세 남아·여아는
+      각각 전체 인구의 1.273273%, 1.206607%다. 모든 값은 해당 연도 전체 인구 대비 비율이다.
 
   - id: u0301-population-pyramid-jpn
     path: /data/03-01/pyramid-jpn-2024.json
@@ -87,22 +88,41 @@ items:
       65–69세 남성은 2.918167%이다. 모든 성별·연령 값은 2024년 전체 인구 대비 비율이다.
 
   - id: u0301-population-pyramid-uga
-    path: /data/03-01/pyramid-uga-2024.json
-    title: 우간다 인구 피라미드, 2024년 중위 변이 전망
+    path: /data/03-01/population-pyramid-uga-series.json
+    title: 우간다 인구 피라미드, 1990·2000·2010·2020년 추계와 2024년 중위 변이 전망
     organization: United Nations, Department of Economic and Social Affairs, Population Division
     url: https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_PopulationByAge5GroupSex_Medium.csv.gz
-    retrievedAt: '2026-11-27'
+    retrievedAt: '2026-12-01'
     license: CC BY 3.0 IGO
     attribution: >-
       United Nations, Department of Economic and Social Affairs, Population Division (2024),
-      World Population Prospects 2024, CC BY 3.0 IGO. Modified: grouped ages into five-year
-      bands and converted each sex-age count to a percentage of total population.
+      World Population Prospects 2024, CC BY 3.0 IGO. Modified: selected 1990, 2000, 2010, 2020
+      and 2024; grouped ages into five-year bands and converted sex-age counts to a percentage
+      of that year's total population.
     script: scripts/data/03-01/wpp2024_pyramids.py
     unit: '% of total population'
     year: 2024
     summary: >-
-      WPP 2024 중위 변이 전망에서 0–4세 남아는 전체 인구의 8.150162%, 여아는 7.979667%,
-      65–69세 남성은 0.386683%이다. 모든 성별·연령 값은 2024년 전체 인구 대비 비율이다.
+      1990·2000·2010·2020년 추계와 2024년 중위 변이 전망을 포함한다. 2024년 0–4세 남아·여아는
+      각각 전체 인구의 8.150162%, 7.979667%다. 모든 값은 해당 연도 전체 인구 대비 비율이다.
+
+  - id: u0301-population-pyramid-uga-2024
+    path: /data/03-01/pyramid-uga-2024.json
+    title: 우간다 인구 피라미드, 2024년 중위 변이 전망
+    organization: United Nations, Department of Economic and Social Affairs, Population Division
+    url: https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_PopulationByAge5GroupSex_Medium.csv.gz
+    retrievedAt: '2026-12-01'
+    license: CC BY 3.0 IGO
+    attribution: >-
+      United Nations, Department of Economic and Social Affairs, Population Division (2024),
+      World Population Prospects 2024, CC BY 3.0 IGO. Modified: selected the 2024 medium variant,
+      grouped ages into five-year bands and converted each sex-age count to a percentage of total population.
+    script: scripts/data/03-01/wpp2024_pyramids.py
+    unit: '% of total population'
+    year: 2024
+    summary: >-
+      WPP 2024 중위 변이 전망에서 0–4세 남아·여아는 각각 전체 인구의 8.150162%, 7.979667%다.
+      모든 성별·연령 값은 2024년 전체 인구 대비 비율이다.
 
   - id: u0301-fertility-rate-series
     path: /data/03-01/fertility-rate-series-1960-2024.json

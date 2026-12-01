@@ -64,6 +64,31 @@ activity:
       - { id: support, label: 교육·보건·생계를 위한 협력 방안 }
 keyTerms: [international-cooperation, global-justice]
 sourceIds: [unhcr-refugee-data-finder, unhcr-global-forced-displacement, unhcr-education-emergencies, who-refugee-migrant-health, unhcr-livelihoods-economic-inclusion, unhcr-1951-refugee-convention, unhcr-internal-displacement-definition, unhcr-syria-regional-response, unhcr-venezuela-colombia]
+lessonFlow:
+  routine:
+    id: step-in-step-out-step-back
+    steps:
+    - 출신지·수용국 자료와 UNHCR 공개 사례를 읽는다
+    - 사례 속 사람의 관점을 근거에 따라 살핀다
+    - 더 필요한 정보를 질문한다
+    - 자신의 관점과 자료가 보여 주지 않는 점을 돌아본다.
+    dataStatus: '기존: 출신지별·수용국별 강제이주민 자료. 보조 원문 링크: UNHCR Nilab 1인칭 영문 사례(외부 링크, 앱 내장 아님, 접속 제한 가능).'
+  reading:
+    instruction: 1951년 난민 협약의 난민과 국내 실향민을 구분하고, 인접국 이동 사례와 정착 지원에서 난민의 선택·참여를 설명할 수 있다.
+  data:
+    instruction: 출신지·수용국 자료와 UNHCR 공개 사례를 읽는다
+    status: '기존: 출신지별·수용국별 강제이주민 자료. 보조 원문 링크: UNHCR Nilab 1인칭 영문 사례(외부 링크, 앱 내장 아님, 접속 제한 가능).'
+    sourceLinks:
+      - label: UNHCR · Nilab의 교육 여정 1인칭 사례 (영문)
+        id: unhcr-nilab-education
+        url: 'https://www.unhcr.org/news/stories/my-journey-education-helps-refugees-triumph-against-the-odds'
+        note: 'Nilab의 1인칭 사례입니다. 영문 페이지이며 접속이 제한될 수 있습니다. 원문 내용을 복사하지 않습니다.'
+  digital:
+    activity: 출신·수용 지역을 지도에서 살피고 사례의 근거와 더 필요한 질문을 기록한다.
+    result: 사례의 근거와 추가 질문 기록
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 공개 사례 [요약]을 이해하기 위한 질문을 제안해 줘. 실제 인물의 감정이나 발언을 만들어 내지 말아 줘.
+
 ---
 ## 난민의 법적 의미와 강제 이주의 원인
 

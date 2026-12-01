@@ -68,6 +68,26 @@ activity:
       - { id: unsupported, label: 이 자료만으로 뒷받침되지 않는 주장 }
 keyTerms: [geopolitics, geopolitical-conflict]
 sourceIds: [ucdp-data-download-center, un-peace-security-prevention, un-sustaining-peace-2017, un-syria-commission-inquiry, fao-syria-drought-2009, undrr-syria-drought-case-study, un-unga-ukraine-68-262, un-unga-ukraine-71-205, un-unga-ukraine-es-11-1]
+lessonFlow:
+  routine:
+    id: claim-support-question
+    steps:
+    - 무력 분쟁 유형과 사망 추정 자료를 본다
+    - 자료가 뒷받침하는 범위의 주장을 쓴다
+    - 출처·시기·추정치를 밝힌다
+    - 원인이나 누락을 확인할 질문을 적는다.
+    dataStatus: '기존: 분쟁 유형별 수와 사망 추정 자료. 추가: 출처가 다른 사건·맥락 자료.'
+  reading:
+    instruction: 분쟁의 유형과 복합적 원인을 설명하고, 서남아시아·시리아·우크라이나 사례에서 지정학적 조건과 갈등의 전개를 파악할 수 있다.
+  data:
+    instruction: 무력 분쟁 유형과 사망 추정 자료를 본다
+    status: '기존: 분쟁 유형별 수와 사망 추정 자료. 추가: 출처가 다른 사건·맥락 자료.'
+  digital:
+    activity: 그래프·지도를 읽고 사실과 해석을 구분한 근거 표를 만든다.
+    result: 사실과 해석을 구분한 근거 표
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 내 설명 [ ]에서 출처로 확인한 사실과 해석을 구분할 질문을 제안해 줘.
+
 ---
 ## 분쟁의 유형과 복합적 원인
 

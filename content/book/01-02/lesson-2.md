@@ -62,6 +62,26 @@ activity:
       - { id: evidence, label: 지역의 여러 관점과 배경을 살필 추가 자료 }
 keyTerms: [regional-separation, region, scale]
 sourceIds: [hcl-scottish-referendum-table33, hcl-scottish-independence-2014, scotland-governance-preference-2025, bangsamoro-autonomy-01-02]
+lessonFlow:
+  routine:
+    id: circle-of-viewpoints
+    steps:
+    - 스코틀랜드 투표 지도와 관련 배경 자료를 본다
+    - 다양한 관점을 나열한다
+    - 하나를 골라 자료에 근거한 관점과 질문을 쓴다
+    - 같은 지역 내부의 차이를 확인한다.
+    dataStatus: '기존: 스코틀랜드 투표 지도. 추가: 출처가 확인된 다양한 주민 발언.'
+  reading:
+    instruction: 지역 분리와 자치 요구에 여러 배경이 작용하는 모습을 사례와 여론 자료를 비교해 설명할 수 있다.
+  data:
+    instruction: 스코틀랜드 투표 지도와 관련 배경 자료를 본다
+    status: '기존: 스코틀랜드 투표 지도. 추가: 출처가 확인된 다양한 주민 발언.'
+  digital:
+    activity: 구역별 결과와 전국 결과를 비교하고 관점 카드를 만든다.
+    result: 관점 카드
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 다음 자료 [ ]에 드러난 관점과 드러나지 않은 관점을 구분할 질문을 제안해 줘.
+
 ---
 ## 지역 분리와 자치 요구의 배경
 

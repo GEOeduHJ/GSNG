@@ -77,6 +77,36 @@ function checkLessonRoutines(lesson, where, refs, errors) {
   }
 }
 
+/** Every full lesson carries section-specific directions for the four textbook stages. */
+function checkLessonFlow(lesson, where, refs, errors) {
+  const flow = lesson.lessonFlow;
+  if (!flow || typeof flow !== 'object') {
+    errors.push(`${where}: lessonFlow missing`);
+    return;
+  }
+  const routine = flow.routine ?? {};
+  if (!routine.id || !refs.routines?.items?.[routine.id]) errors.push(`${where}: lessonFlow unknown routine: ${routine.id || '(none)'}`);
+  if (!Array.isArray(routine.steps) || routine.steps.length < 2 || routine.steps.length > 5 || routine.steps.some((step) => typeof step !== 'string' || !step.trim())) {
+    errors.push(`${where}: lessonFlow routine.steps must contain 2-5 contextual steps`);
+  }
+  if (!String(routine.dataStatus ?? '').trim()) errors.push(`${where}: lessonFlow routine.dataStatus missing`);
+  if (!String(flow.reading?.instruction ?? '').trim()) errors.push(`${where}: lessonFlow reading instruction missing`);
+  if (!String(flow.data?.instruction ?? '').trim()) errors.push(`${where}: lessonFlow data instruction missing`);
+  if (!String(flow.data?.status ?? '').trim()) errors.push(`${where}: lessonFlow data status missing`);
+  if (flow.data?.sourceLinks != null) {
+    if (!Array.isArray(flow.data.sourceLinks)) errors.push(`${where}: lessonFlow data sourceLinks must be an array`);
+    else if (flow.data.sourceLinks.some((source) => {
+      let isHttps = false;
+      try { isHttps = new URL(source?.url).protocol === 'https:'; } catch { /* missing or invalid URL */ }
+      return !String(source?.label ?? '').trim() || !isHttps || !String(source?.note ?? '').trim();
+    })) errors.push(`${where}: lessonFlow data sourceLinks must have a label, https URL and note`);
+  }
+  if (!String(flow.digital?.activity ?? '').trim()) errors.push(`${where}: lessonFlow digital activity missing`);
+  if (!String(flow.digital?.result ?? '').trim()) errors.push(`${where}: lessonFlow digital result missing`);
+  if (!String(flow.digital?.availability ?? '').trim()) errors.push(`${where}: lessonFlow digital availability missing`);
+  if (flow.digital?.aiPrompt != null && !String(flow.digital.aiPrompt).trim()) errors.push(`${where}: lessonFlow digital aiPrompt must be non-empty when provided`);
+}
+
 function checkRefine(lesson, where, errors) {
   const refine = lesson.refine;
   if (!refine) return;
@@ -105,11 +135,11 @@ function checkRefine(lesson, where, errors) {
   if (lesson.activity?.template) errors.push(`${where}: refine cannot be combined with activity.template`);
 }
 
-/** Library rules: 2-4 steps per routine, at most one step that can be sent to the question list. */
+/** Library rules: 2-5 steps per routine, at most one step that can be sent to the question list. */
 function checkRoutineLibrary(refs, errors) {
   for (const [id, routine] of Object.entries(refs.routines?.items ?? {})) {
     const steps = routine.steps ?? [];
-    if (steps.length < 2 || steps.length > 4) errors.push(`routine ${id}: steps ${steps.length} (need 2-4)`);
+    if (steps.length < 2 || steps.length > 5) errors.push(`routine ${id}: steps ${steps.length} (need 2-5)`);
     const toQuestion = steps.filter((step) => step.toQuestion).length;
     if (toQuestion > 1) errors.push(`routine ${id}: toQuestion steps ${toQuestion} (max 1)`);
   }
@@ -118,6 +148,7 @@ function checkRoutineLibrary(refs, errors) {
 function checkLesson(lesson, refs, errors, extraRules) {
   const where = `${lesson.unitId} lesson ${lesson.index}`;
   checkLessonRoutines(lesson, where, refs, errors);
+  if (lesson.format === 'module') checkLessonFlow(lesson, where, refs, errors);
   checkRefine(lesson, where, errors);
   if (lesson.format === 'module') checkModuleLesson(lesson, where, errors);
   else checkLegacyLesson(lesson, where, errors);

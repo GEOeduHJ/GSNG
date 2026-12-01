@@ -90,6 +90,26 @@ activity:
         action: 영향을 받는 여러 주체가 의견을 내고 진행 상황을 확인할 절차를 제안한다.
 keyTerms: [environmental-justice, international-cooperation, scale]
 sourceIds: [gcp-owid-co2-per-capita, gcp-owid-co2-annual, wdi-pm25-exposure, ipcc-ar6-syr-2023, ipcc-ar6-wgii-2022, unfccc-convention-1992]
+lessonFlow:
+  routine:
+    id: true-for-who
+    steps:
+    - 누적·1인당 배출 자료와 가상 기후 회의의 구체적 주장을 읽는다
+    - 누가 어떤 상황에서 주장했는지 적는다
+    - 다른 이해관계자의 시각과 이유를 검토한다
+    - 근거와 공정성 기준을 밝히며 주장을 다시 평가한다.
+    dataStatus: '기존: 1인당·누적 배출 자료. 추가: 대응 역량·피해 자료와 가상 회의 카드.'
+  reading:
+    instruction: 환경 문제의 책임과 피해, 대응 역량이 장소마다 다르게 나타나는 이유와 국제 협력의 쟁점을 자료에 근거해 설명할 수 있다.
+  data:
+    instruction: 누적·1인당 배출 자료와 가상 기후 회의의 구체적 주장을 읽는다
+    status: '기존: 1인당·누적 배출 자료. 추가: 대응 역량·피해 자료와 가상 회의 카드.'
+  digital:
+    activity: 제공된 기후 지표와 지도·그래프를 비교하고 가상 회의의 주장별 근거와 판단 기준을 기록한다.
+    result: 가상 회의 주장별 근거와 판단 기준 기록
+    availability: '현재 제공: 학생이 공정성 기준을 직접 작성하고, 자료에서 선택한 지역마다 1인당 배출·누적 배출·대응 역량의 값·출처·한계를 입력해 판단을 기록한다. 국가 값과 대응 역량을 자동 생성하지 않는다. 제공된 실제 배출 자료는 보조 근거이며 기준이나 결론을 대신하지 않는다.'
+    aiPrompt: 가상 회의의 주장 [ ]을 서로 다른 공정성 기준으로 검토할 질문을 제안해 줘.
+
 ---
 ## 환경 정의와 배출 책임
 

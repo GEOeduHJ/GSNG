@@ -20,7 +20,15 @@ steps:
     caption: 아테네 월평균 기온·강수량, 1991–2020년 ERA5 평년 (Open-Meteo, ECMWF/Copernicus C3S)
     source: u0201-climograph-athens
     alt: 아테네 도시 대표 격자의 월평균 기온은 선으로, 월평균 강수량은 막대로 나타낸 기후 그래프다.
-    config: { kind: climograph, unit: '기온(°C)·강수량(mm)' }
+    config:
+      kind: climograph
+      unit: '기온(°C)·강수량(mm)'
+      explorer: climate
+      defaultSelection: { cities: [athens, london, shanghai] }
+      files:
+        - { cityId: athens, name: 아테네, url: /data/02-01/climograph-athens.json, sourceId: u0201-climograph-athens, period: 1991–2020 ERA5 재분석 평년, unit: '°C; mm/월' }
+        - { cityId: london, name: 런던, url: /data/02-01/climograph-london.json, sourceId: u0201-climograph-london, period: 1991–2020 ERA5 재분석 평년, unit: '°C; mm/월' }
+        - { cityId: shanghai, name: 상하이, url: /data/02-01/climograph-shanghai.json, sourceId: u0201-climograph-shanghai, period: 1991–2020 ERA5 재분석 평년, unit: '°C; mm/월' }
     concepts: [climate, climate-region]
   - id: d3
     type: chart
@@ -67,6 +75,26 @@ activity:
       - { id: more-data, label: 추가 자료가 필요한 주장 }
 keyTerms: [climate, climate-region, human-environment-interaction]
 sourceIds: [noaa-climate-classification, noaa-climate-factors, beck-2023-koppen-geiger, fao-climate-crop-growth, fao-irrigated-crop-calendars]
+lessonFlow:
+  routine:
+    id: see-think-wonder
+    steps:
+    - 아테네·런던·상하이의 그래프에서 관찰한 차이를 기록한다
+    - 계절별 차이에 대한 해석을 적는다
+    - 차이를 설명하기 위해 확인할 질문을 만든다
+    - 생활 사례 카드와 대조한다.
+    dataStatus: '기존: 아테네·런던·상하이 그래프. 추가: 생활 사례 카드의 출처 확인.'
+  reading:
+    instruction: 서안 해양성·지중해성·온대 계절풍 기후의 계절 차이를 설명하고, 그에 맞춘 농업과 주거 사례를 연결한다.
+  data:
+    instruction: 아테네·런던·상하이의 그래프에서 관찰한 차이를 기록한다
+    status: '기존: 아테네·런던·상하이 그래프. 추가: 생활 사례 카드의 출처 확인.'
+  digital:
+    activity: 세 그래프를 같은 축으로 비교하고 관찰·해석·질문을 기록한다.
+    result: 관찰·해석·질문 기록
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 내 관찰 [ ]에서 사실과 해석을 구분할 수 있도록 질문을 제안해 줘.
+
 ---
 ## 온대 기후의 분포와 차이
 

@@ -57,6 +57,26 @@ activity:
       - { id: social, label: 사회 }
 keyTerms: [region, regional-integration, scale]
 sourceIds: [rcep-membership-01-02, eu-history-01-02, eu-enlargement-01-02]
+lessonFlow:
+  routine:
+    id: claim-support-question
+    steps:
+    - EU 가입 연도 지도와 RCEP 범위 자료를 비교한다
+    - 통합의 모습이나 이유에 관한 주장을 쓴다
+    - 자료의 장소·연도를 들어 뒷받침한다
+    - 지도가 보여 주지 않는 통합 원인을 질문한다.
+    dataStatus: '기존: EU 가입 연도 지도와 RCEP 범위 자료. 추가: 가입 동기·협정 내용의 원자료.'
+  reading:
+    instruction: 지역 협력체가 생기는 배경과 통합 수준의 차이를 자료에 근거해 설명할 수 있다.
+  data:
+    instruction: EU 가입 연도 지도와 RCEP 범위 자료를 비교한다
+    status: '기존: EU 가입 연도 지도와 RCEP 범위 자료. 추가: 가입 동기·협정 내용의 원자료.'
+  digital:
+    activity: 지도 자료에 제시된 연도를 확인하고 서로 다른 공간 범위를 나란히 비교해 근거 설명을 작성한다.
+    result: 통합 변화에 관한 근거 설명
+    availability: '현재 제공: 현재 EU 회원국의 가입 연도 자료를 연도 슬라이더로 필터해 세계 지도와 비교하고, 관찰·지도 한계 기록 및 결과물을 저장한다. 선택 연도 당시의 전체 회원국 지도가 아니며, 영국과 역사적 탈퇴 변화는 이 현재 회원국 자료에 포함되지 않는다. 연도 필터는 해당 원자료의 가입 연도를 기준으로 동작한다.'
+    aiPrompt: 내 주장 [ ]과 지도 관찰 [ ]의 차이를 점검하고 추가 자료가 필요한 부분을 질문해 줘.
+
 ---
 ## 지역과 지역성
 

@@ -89,6 +89,26 @@ sourceIds: [noaa-climate-classification, noaa-climate-factors, beck-2023-koppen-
 illustration:
   src: /images/02-01/climate-adaptation.webp
   alt: 그늘막과 단열층, 빗물 저장 탱크를 활용해 집과 정원을 돌보는 사람들.
+lessonFlow:
+  routine:
+    id: options-diamond
+    steps:
+    - 물 스트레스·관개 자료와 가상 주거 조건을 본다
+    - 물 절약과 생활·생산의 필요 사이 긴장을 정한다
+    - 양극·절충·양쪽의 장점을 결합하는 방안을 설계한다
+    - 적용 조건을 점검한다.
+    dataStatus: '기존: 물 스트레스·관개 지도. 추가: 가상 주거의 구체 조건.'
+  reading:
+    instruction: 건조·냉대·한대 기후의 자연환경과 이에 맞춘 생업·주거를 설명하고, 기후와 생활의 오늘날 변화를 살핀다.
+  data:
+    instruction: 물 스트레스·관개 자료와 가상 주거 조건을 본다
+    status: '기존: 물 스트레스·관개 지도. 추가: 가상 주거의 구체 조건.'
+  digital:
+    activity: 지도 비교 후 가상 기후 적응 주거 설계서에 조건·구조·이유를 쓴다.
+    result: 조건·구조·이유가 적힌 가상 기후 적응 주거 설계서
+    availability: '현재 제공: 가상 주거의 조건을 직접 적고 주거 특징과 선택 이유를 추가·편집·저장한다. 입력한 조건은 실제 가구나 지역 자료가 아니며 비용·에너지 사용·기후 적합성을 자동 평가하지 않는다. 기후 그래프와 물 스트레스·관개 자료는 설계의 보조 근거로 살펴볼 수 있다.'
+    aiPrompt: 내 설계 [ ]의 장단점과 확인할 기후 조건을 제안해 줘.
+
 ---
 ## 건조 기후와 물 이용
 

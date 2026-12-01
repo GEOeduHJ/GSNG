@@ -58,6 +58,26 @@ activity:
       - { id: intraplate, label: 판 내부 활동 }
 keyTerms: [landform]
 sourceIds: [usgs-dynamic-earth, usgs-plate-boundaries]
+lessonFlow:
+  routine:
+    id: what-makes-you-say-that
+    steps:
+    - 지진·화산·판 경계 레이어를 겹친다
+    - 보이는 분포 관계를 설명한다
+    - 겹치는 곳과 예외를 근거로 든다
+    - 더 확인할 자료를 적는다.
+    dataStatus: '기존: 지진·화산·판 경계 자료의 제공 범위 확인.'
+  reading:
+    instruction: 판의 움직임과 지형 형성 작용을 연결하고 지진·화산 분포의 공간적 특징을 설명할 수 있다.
+  data:
+    instruction: 지진·화산·판 경계 지도를 나란히 비교한다
+    status: '기존: 지진·화산·판 경계 자료의 제공 범위 확인.'
+  digital:
+    activity: 지진·화산·판 경계 지도를 나란히 비교하고 분포 설명과 예외를 기록한다.
+    result: 분포 설명과 예외 기록
+    availability: '현재 제공: USGS 판 경계 대표점, USGS 2000–2025년 규모 6 이상 지진, Smithsonian GVP 홀로세 화산을 공통 세계 경위도 지도에 겹쳐 표시한다. 세 레이어의 가시성을 각각 바꾸고 분포·자료 한계를 기록해 저장할 수 있다. 판 경계는 표본점이며, 홀로세 화산은 현재 분화 중인 화산만 뜻하지 않는다.'
+    aiPrompt: 내 설명 [ ]에 대해 예외를 찾기 위한 질문을 만들어 줘.
+
 ---
 ## 지형 형성 작용과 대지형
 

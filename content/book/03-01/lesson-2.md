@@ -34,19 +34,25 @@ steps:
     concepts: [population-structure]
   - id: d4
     type: chart
-    data: /data/03-01/pyramid-kor-2024.json
+    data: /data/03-01/population-pyramid-kor-series.json
     label: 대한민국 인구 피라미드
-    caption: 대한민국 인구 피라미드, 2024년 중위 변이 전망
+    caption: 대한민국 인구 피라미드, 1990·2000·2010·2020년 추계와 2024년 중위 변이 전망
     source: u0301-population-pyramid-kor
-    alt: 2024년 중위 변이 전망에서 대한민국 전체 인구 대비 성별·연령대별 비율을 나타낸 인구 피라미드다.
-    config: { kind: pyramid }
+    alt: UN 세계 인구 전망 2024의 실제 연도 선택 자료에서 한국과 우간다의 같은 연도를 선택해 전체 인구 대비 성별·연령대별 비율을 비교한다. 1990·2000·2010·2020년은 추계, 2024년은 중위 변이 전망이다.
+    config:
+      kind: pyramid
+      explorer: population
+      defaultSelection: { year: 2024 }
+      files:
+        - { url: /data/03-01/population-pyramid-kor-series.json, sourceId: u0301-population-pyramid-kor, period: '1990·2000·2010·2020 추계; 2024 중위 변이 전망', unit: '% of total population' }
+        - { url: /data/03-01/population-pyramid-uga-series.json, sourceId: u0301-population-pyramid-uga, period: '1990·2000·2010·2020 추계; 2024 중위 변이 전망', unit: '% of total population' }
     concepts: [population-structure]
   - id: d5
     type: chart
     data: /data/03-01/pyramid-uga-2024.json
     label: 우간다 인구 피라미드
     caption: 우간다 인구 피라미드, 2024년 중위 변이 전망
-    source: u0301-population-pyramid-uga
+    source: u0301-population-pyramid-uga-2024
     alt: 2024년 중위 변이 전망에서 우간다 전체 인구 대비 성별·연령대별 비율을 나타낸 인구 피라미드다.
     config: { kind: pyramid }
     concepts: [population-structure]
@@ -98,6 +104,26 @@ sourceIds: [undesa-wpp2024-population, world-bank-wdi-03-01, undesa-population-a
 illustration:
   src: /images/03-01/community-care.webp
   alt: 여러 세대의 이웃들이 접근하기 쉬운 공동 공간에서 음식을 준비하고 상차림과 식물 돌봄을 나눈다.
+lessonFlow:
+  routine:
+    id: claim-support-question
+    steps:
+    - 한국·우간다의 인구 피라미드와 부양비 자료를 본다
+    - 구조의 차이에 관한 주장을 적는다
+    - 연령대와 연도를 근거로 든다
+    - 사회 문제를 판단하기 위해 필요한 추가 자료를 질문한다.
+    dataStatus: '기존: 연도별 인구 피라미드·부양비 자료. 추가: 사회 제도와 생활 조건 자료.'
+  reading:
+    instruction: 세계 인구 성장과 인구 변천을 이해하고 연령·산업 구조 및 부양비를 연결해 지역별 과제와 대응을 설명할 수 있다.
+  data:
+    instruction: 한국·우간다의 인구 피라미드와 부양비 자료를 본다
+    status: '기존: 연도별 인구 피라미드·부양비 자료. 추가: 사회 제도와 생활 조건 자료.'
+  digital:
+    activity: 제공된 국가별 인구 피라미드를 비교하고 연령 구조와 기준 연도를 근거로 설명을 작성한다.
+    result: 인구 구조 차이에 대한 근거 설명
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 내 주장 [ ]이 인구 피라미드만으로 답할 수 있는 범위인지 검토해 줘.
+
 ---
 ## 세계 인구 성장
 

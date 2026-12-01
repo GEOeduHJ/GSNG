@@ -89,6 +89,26 @@ activity:
       - { id: limits, label: 주민의 식량 접근을 설명하는 데 더 필요한 자료 }
 keyTerms: [food-system, food-security, spatial-inequality]
 sourceIds: [fao-food-systems-definition, fao-crop-growth]
+lessonFlow:
+  routine:
+    id: parts-people-interactions
+    steps:
+    - 밀 생산 그래프와 수입 의존 지도를 본다
+    - 생산·운송·소비 요소를 찾는다
+    - 생산자·운송자·소비자 등을 적는다
+    - 요소와 사람의 연결을 그린다.
+    dataStatus: '기존: 밀 생산 그래프·수입 의존 지도. 추가: 실제 공급 경로 자료.'
+  reading:
+    instruction: 쌀·밀·옥수수의 생산과 교역을 자료로 비교하고, 생산량과 식량 이용이 서로 다른 지표임을 설명할 수 있다.
+  data:
+    instruction: 밀 생산 그래프와 수입 의존 지도를 본다
+    status: '기존: 밀 생산 그래프·수입 의존 지도. 추가: 실제 공급 경로 자료.'
+  digital:
+    activity: 그래프·지도와 관계망 카드를 연결해 식량 체계도를 작성한다.
+    result: 생산·운송·소비 관계를 나타낸 식량 체계도
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 내 체계도 [ ]에서 실제 경로 확인이 필요한 연결을 질문해 줘.
+
 ---
 ## 식량 자원과 식량 체계
 

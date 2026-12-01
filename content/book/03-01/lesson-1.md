@@ -52,6 +52,26 @@ activity:
       - { id: limits, label: 세 지표로 설명하기 어려운 지역 차이 }
 keyTerms: [population-distribution]
 sourceIds: [undesa-population-distribution, national-geographic-geography-standard-16, undesa-wpp2024-population]
+lessonFlow:
+  routine:
+    id: what-makes-you-say-that
+    steps:
+    - 인구 밀도·총인구·대륙 비중을 바꿔 본다
+    - 어느 지역의 인구가 많다고 말하는지 설명한다
+    - 사용한 지표와 수치를 근거로 든다
+    - 다른 지표에서 결과가 달라지는지 확인한다.
+    dataStatus: '기존: 국가별 인구 밀도·총인구·대륙 비중 자료.'
+  reading:
+    instruction: 인구 밀도와 총인구, 대륙별 인구 비중을 구분하고 여러 조건이 세계 인구 분포를 만드는 과정을 자료에 근거해 설명할 수 있다.
+  data:
+    instruction: 인구 밀도·총인구·대륙 비중을 바꿔 본다
+    status: '기존: 국가별 인구 밀도·총인구·대륙 비중 자료.'
+  digital:
+    activity: 서로 다른 인구 지표의 지도 자료를 나란히 비교하고 기준에 따라 설명이 달라지는 이유를 쓴다.
+    result: 지표 기준에 따라 달라지는 인구 분포 설명
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 내 설명 [ ]에서 밀도와 총인구를 구분했는지 점검할 질문을 해 줘.
+
 ---
 ## 인구 분포에 영향을 주는 요인
 

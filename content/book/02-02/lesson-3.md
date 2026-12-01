@@ -62,6 +62,26 @@ activity:
       - { id: scale, label: 관광 활동의 지역적 의미를 살피는 데 필요한 장소 자료 }
 keyTerms: [landform, human-environment-interaction]
 sourceIds: [natural-earth-physical-regions, nps-landforms, gns-new-zealand-volcanoes, gns-new-zealand-glaciers, unesco-sagarmatha, world-bank-wdi-02-02]
+lessonFlow:
+  routine:
+    id: beauty-and-truth
+    steps:
+    - 사가르마타 경관 사진과 방문객 자료를 본다
+    - 사진의 아름다움과 자료로 확인되는 사실을 각각 적는다
+    - 아름다움이 드러내는 것과 가릴 수 있는 것을 제시한다
+    - 추가 확인 자료를 적는다.
+    dataStatus: '앱에 포함된 사가르마타 경로 사진과 사가르마타 방문객 그래프를 함께 살펴본다. 사진과 방문객 통계는 서로 다른 자료이며, 주민·환경 자료는 별도 확인이 필요하다.'
+  reading:
+    instruction: 지형 경관이 관광 자원이 되는 과정을 설명하고 국가 단위 통계와 장소별 방문 기록을 구분해 관광 활동의 지역적 의미를 살펴볼 수 있다.
+  data:
+    instruction: 사가르마타 경관 사진과 방문객 자료를 본다
+    status: '앱에 포함된 사가르마타 경로 사진과 방문객 그래프. 사진은 한 장면이며 방문객 수·변화 추세·주민 경험을 직접 보여 주지 않는다. 주민·환경 자료는 별도 확인이 필요하다.'
+  digital:
+    activity: 앱 안 사진을 확대·주석하고 방문객 그래프와 나란히 살펴 근거 포함 관광 소개 글을 쓴다.
+    result: 근거가 포함된 관광 소개 글
+    availability: '앱에 포함된 사진을 확대하고 상대 위치에 주석을 추가·이동·삭제할 수 있다. 관찰과 해석은 구분해 이 기기에 저장한다. 사가르마타 사진과 방문객 그래프를 별도 출처 자료로 다루며 주민·환경 자료는 별도 확인이 필요하다.'
+    aiPrompt: 내 소개 글 [ ]에서 사진이나 방문객 수가 직접 보여 주지 않는 주장을 표시해 줘.
+
 ---
 ## 지형 경관과 관광 자원
 

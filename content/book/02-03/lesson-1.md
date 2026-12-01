@@ -82,6 +82,26 @@ activity:
       - { id: evidence, label: 전파 경로를 설명하는 역사 사례 }
 keyTerms: [religious-tradition, cultural-diffusion, cultural-diversity]
 sourceIds: [pew-global-religious-change-2025, harvard-pluralism-religion-guidelines, harvard-pluralism-christianity, harvard-pluralism-islam, harvard-pluralism-islam-expansion, harvard-pluralism-buddhism, harvard-pluralism-buddhism-expansion, harvard-pluralism-hinduism, harvard-pluralism-hindu-textures, harvard-pluralism-hinduism-history, manitoba-world-religions-hindu-origin, harvard-pluralism-judaism-god-torah-israel]
+lessonFlow:
+  routine:
+    id: see-think-wonder
+    steps:
+    - 네 종교의 분포 지도와 전파 자료를 본다
+    - 눈에 보이는 분포를 적는다
+    - 분포와 전파의 관계를 해석한다
+    - 지도만으로 알 수 없는 역사적 질문을 만든다.
+    dataStatus: '기존: 주요 종교 분포 지도. 추가: 전파 시기·경로 출처 확인.'
+  reading:
+    instruction: 종교의 의미와 보편 종교·민족 종교를 구분하고, 주요 종교의 발생지·전파 경로와 현재 분포 및 인구 비율 변화를 설명할 수 있다.
+  data:
+    instruction: 네 종교의 분포 지도와 전파 자료를 본다
+    status: '기존: 주요 종교 분포 지도. 추가: 전파 시기·경로 출처 확인.'
+  digital:
+    activity: 종교 분포 자료를 비교하고, 지도만으로 확인되지 않는 전파 경로와 시기를 따로 기록한다.
+    result: 분포·전파 설명과 근거 기록
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 내 지도 관찰 [ ]만으로 알 수 없는 역사적 질문을 제안해 줘.
+
 ---
 ## 종교의 의미와 전파 경로
 

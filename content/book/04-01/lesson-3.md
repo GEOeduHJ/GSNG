@@ -81,6 +81,26 @@ sourceIds: [eia-renewable-types, eia-solar-resources, eia-wind-resources, doe-wi
 illustration:
   src: /images/04-01/renewable-energy-sources.webp
   alt: 태양광 패널과 풍력 터빈, 흐르는 물을 이용한 수력 설비, 지열 관로를 한 풍경에서 비교한다.
+lessonFlow:
+  routine:
+    id: options-diamond
+    steps:
+    - 가상 일사량·풍속·보호구역 지도를 본다
+    - 발전량과 생태·주민 영향 사이의 긴장을 정한다
+    - 양극·절충·양쪽을 살릴 방안을 만든다
+    - 필요한 추가 조사와 조건을 적는다.
+    dataStatus: '기존: 재생에너지 발전 비중 지도. 추가: 가상 일사량·풍속·보호구역 레이어와 조건.'
+  reading:
+    instruction: 재생 에너지원마다 다른 자연 조건과 발전 특성을 이해하고, 지역에 맞는 지속가능한 생산 방안을 평가할 수 있다.
+  data:
+    instruction: 가상 일사량·풍속·보호구역 지도를 본다
+    status: '기존: 재생에너지 발전 비중 지도. 추가: 가상 일사량·풍속·보호구역 레이어와 조건.'
+  digital:
+    activity: 제공된 재생에너지 자료를 비교하고, 설비 입지에 필요한 추가 환경·주민 자료와 선택 근거를 적는다.
+    result: 선택지·근거·추가 조사 기록
+    availability: '현재 제공: 창작된 가상 일사·바람·보호구역 격자 레이어를 켜고 끄며 태양광·풍력 설비 후보 위치와 근거를 입력·저장한다. 이 격자는 실제 측정값이나 입지 적합성 판정이 아니다. 연결 자료 비교와 자료별 관찰 기록, 기존 결과물 입력·저장도 제공한다.'
+    aiPrompt: 가상 입지안 [ ]의 상충 조건과 추가 조사 질문을 제안해 줘.
+
 ---
 ## 재생 에너지원과 자연 조건
 

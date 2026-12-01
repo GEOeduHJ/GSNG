@@ -73,6 +73,26 @@ sourceIds: [natural-earth-populated-places, natural-earth-airports, usgs-remote-
 illustration:
   src: /images/01-03/geographic-data-layers.webp
   alt: 위성 관측, 드론 촬영, 현장 측정이 같은 나무에 관한 서로 다른 정보층을 더한다.
+lessonFlow:
+  routine:
+    id: parts-purposes-complexities
+    steps:
+    - 도시 점 지도와 속성표·공항 레이어를 조작한다
+    - 지도 체계의 부분을 찾는다
+    - 각 부분이 하는 일을 적는다
+    - 결합 과정에서 생기는 누락·오차·해석의 어려움을 적는다.
+    dataStatus: '현재 제공: Natural Earth 도시·공항 위치 점 레이어와 도시 POP_MAX·국가, 공항 IATA·분류 속성 확인. POP_MAX 기준 연도와 공항 운항량 자료는 미포함.'
+  reading:
+    instruction: 지리 정보를 공간 정보와 속성 정보로 구분하고 원격 탐사·GNSS·GIS와 위치 기반 서비스가 자료를 수집·분석·활용하는 원리를 설명할 수 있다.
+  data:
+    instruction: 도시와 공항 자료를 비교하고 자료가 보여 주는 공간·속성 정보를 살핀다
+    status: '현재 제공: Natural Earth 도시·공항 위치 점과 연결 속성. POP_MAX 기준 연도와 공항 운항량 자료는 미포함.'
+  digital:
+    activity: 도시와 공항 자료를 나란히 살펴보고 공간 정보와 속성 정보를 구분해 체계 설명을 작성한다.
+    result: 공간 정보와 속성 정보를 구분한 체계 설명도
+    availability: '현재 제공: 이 절의 4단계에서 Natural Earth 도시·공항 점 GeoJSON 레이어를 켜고 끄며, 선택한 도시의 POP_MAX·국가 속성과 공항의 IATA 코드·분류를 확인하고 기록할 수 있다. 이 자료는 가상 동네 활동과 별개의 실제 공개자료이며, POP_MAX의 기준 연도는 미표기이고 공항 운항량·여객 수·현재 운항 여부는 포함하지 않는다. 일반 지도 전반의 임의 레이어 중첩, 연도 필터, 관계망·경로 분석, 자동 판정은 제공하지 않는다.'
+    aiPrompt: 내 지도 구성 설명 [ ]에서 빠진 요소와 확인해야 할 오류 가능성을 질문으로 제안해 줘.
+
 ---
 ## 지리 정보의 구성과 표현
 

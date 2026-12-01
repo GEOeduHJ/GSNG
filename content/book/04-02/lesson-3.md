@@ -71,6 +71,25 @@ sourceIds: [jones-owid-total-ghg, wdi-renewable-energy, wdi-forest-area, unfccc-
 illustration:
   src: /images/04-02/ecological-transition.webp
   alt: 청소년과 이웃들이 자전거를 이용하고 텃밭의 지역 먹거리를 나누며 용기를 씻어 다시 쓴다.
+lessonFlow:
+  routine:
+    id: circles-of-action
+    steps:
+    - 한국 배출 자료와 실천 사례를 본다
+    - 가까운 사람들과, 학교·지역에서, 세계와 연결해 할 수 있는 행동을 각각 제시한다
+    - 하나의 효과와 한계를 자료로 점검한다.
+    dataStatus: '기존: 한국 온실가스 배출 그래프. 추가: 실천 효과와 정책 사례.'
+  reading:
+    instruction: 국제 협약과 국가·기업·지역·개인의 역할을 살펴보고 생태전환적 실천을 기준에 따라 평가할 수 있다.
+  data:
+    instruction: 한국 배출 자료와 실천 사례를 본다
+    status: '기존: 한국 온실가스 배출 그래프. 추가: 실천 효과와 정책 사례.'
+  digital:
+    activity: 실천 카드를 규모별로 분류하고 학교 캠페인 문구·근거를 쓴다. 선택적으로 음악을 만들 수 있다.
+    result: 근거를 포함한 학교 캠페인 문구
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 내 캠페인 [ ]의 효과를 확인하는 데 필요한 자료와 제도적 조건을 제안해 줘.
+
 ---
 ## 국제 협약과 공동 대응
 

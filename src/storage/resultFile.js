@@ -1,3 +1,5 @@
+import { normalizePhotoResponses } from '../activities/photoAnnotationData.js';
+
 export const RESULT_SCHEMA = 'gsng-unit-result';
 export const RESULT_SCHEMA_VERSION = 1;
 
@@ -27,6 +29,7 @@ export function buildResultFile(record, unit, now = new Date()) {
     reflection: record.reflection ?? '',
     stageTimes: record.stageTimes ?? {},
     routineResponses: record.routineState ?? {},
+    lessonFlowResponses: normalizePhotoResponses(record.lessonFlowState ?? {}),
     activityState: record.activityState ?? {},
     refineResponses: record.refineState ?? {},
     ...(Array.isArray(record.teacherFeedbacks) && record.teacherFeedbacks.length ? { teacherFeedbacks: record.teacherFeedbacks } : {}),
@@ -131,6 +134,7 @@ function hasValidShape(value) {
   if (value.evidence != null && !(Array.isArray(value.evidence) && value.evidence.every(isObject))) return false;
   if (value.explanation != null && !(isObject(value.explanation) && (value.explanation.evidenceIds == null || Array.isArray(value.explanation.evidenceIds)))) return false;
   if (value.routineResponses != null && !isObject(value.routineResponses)) return false;
+  if (value.lessonFlowResponses != null && !isObject(value.lessonFlowResponses)) return false;
   if (value.activityState != null && !isObject(value.activityState)) return false;
   if (value.refineResponses != null && !isObject(value.refineResponses)) return false;
   if (value.teacherFeedbacks != null && !(Array.isArray(value.teacherFeedbacks) && value.teacherFeedbacks.every(validFeedback))) return false;
@@ -145,5 +149,5 @@ export function parseResultFile(text) {
   if (!value || typeof value !== 'object' || value.schema !== RESULT_SCHEMA) return { ok: false, reason: 'wrong-schema' };
   if (value.schemaVersion !== RESULT_SCHEMA_VERSION) return { ok: false, reason: 'unsupported-version' };
   if (!hasValidShape(value)) return { ok: false, reason: 'bad-shape' };
-  return { ok: true, value };
+  return { ok: true, value: { ...value, lessonFlowResponses: normalizePhotoResponses(value.lessonFlowResponses ?? {}) } };
 }

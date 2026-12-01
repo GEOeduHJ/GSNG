@@ -72,6 +72,26 @@ activity:
       - { id: more-evidence, label: 원인을 따져 보려면 더 필요한 지역 자료 }
 keyTerms: [climate, climate-region]
 sourceIds: [noaa-climate-classification, noaa-climate-factors, beck-2023-koppen-geiger]
+lessonFlow:
+  routine:
+    id: what-makes-you-say-that
+    steps:
+    - 서울·런던의 위치와 기후 그래프를 본다
+    - 두 도시의 기온·강수 특징을 설명한다
+    - 그래프의 값과 위치 자료에서 근거를 제시한다
+    - 위도·해륙·바람 등 추가 설명에 필요한 자료를 적는다.
+    dataStatus: '기존: 두 도시 위치와 기후 그래프. 추가: 해류·바람 등 설명 자료.'
+  reading:
+    instruction: 기후 요소와 요인을 구분하고, 위도별 태양 에너지·대기 대순환과 해륙·해류·지형이 세계 기후 구분에 미치는 과정을 설명한다.
+  data:
+    instruction: 서울·런던의 위치와 기후 그래프를 본다
+    status: '기존: 두 도시 위치와 기후 그래프. 추가: 해류·바람 등 설명 자료.'
+  digital:
+    activity: 기후 그래프의 월별 값을 비교하고 복합 요인 설명 카드를 쓴다.
+    result: 복합 요인 설명 카드
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 내 관찰 [ ]과 설명 [ ]을 비교해 확인하지 못한 기후 요인을 질문해 줘.
+
 ---
 ## 기후 요소와 기후 요인
 

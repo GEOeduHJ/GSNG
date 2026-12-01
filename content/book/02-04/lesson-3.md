@@ -67,6 +67,25 @@ activity:
       - { id: diversity, label: 문화 표현을 한 가지 모습으로 제한할 위험이 있는가 }
 keyTerms: [cultural-diversity, food-culture, festival-geography, glocalization]
 sourceIds: [unesco-intangible-convention, unesco-intangible-list, unesco-mediterranean-diet, unesco-french-gastronomic-meal, unesco-mexican-cuisine, unesco-washoku, unesco-kimjang]
+lessonFlow:
+  routine:
+    id: compass-points
+    steps:
+    - 무형유산 공동 등재국 지도와 공동체 사례를 본다
+    - 보존 활동의 기대·우려·더 필요한 정보·현재 제안을 적는다
+    - 공동체가 참여할 방법을 카드로 표현한다.
+    dataStatus: '기존: 지중해 식생활 공동 등재국 지도. 추가: 공동체의 실제 참여 사례.'
+  reading:
+    instruction: 무형문화유산의 국제적 인정과 음식·축제 사례를 살펴보고 공동체의 참여를 반영한 문화 다양성 보존 방안을 제안할 수 있다.
+  data:
+    instruction: 무형유산 공동 등재국 지도와 공동체 사례를 본다
+    status: '기존: 지중해 식생활 공동 등재국 지도. 추가: 공동체의 실제 참여 사례.'
+  digital:
+    activity: 사례 카드와 지도를 읽고 공동체 참여를 담은 캠페인 문구를 쓴다.
+    result: 공동체 참여를 담은 캠페인 문구
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 내 제안 [ ]을 공동체 참여 관점에서 검토할 질문을 제안해 줘.
+
 ---
 ## 무형문화유산과 국제적 인정
 

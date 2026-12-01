@@ -87,6 +87,7 @@ export function parseLesson(text, { unitId, index }) {
     opener: data.opener ?? '',
     summary: Array.isArray(data.summary) ? data.summary.map(String) : [],
     textbookRef: data.textbookRef ?? null,
+    lessonFlow: data.lessonFlow ?? null,
     routines: data.routines && typeof data.routines === 'object' ? data.routines : {},
     refine: isPlainObject(data.refine) ? data.refine : null,
     paragraphs,

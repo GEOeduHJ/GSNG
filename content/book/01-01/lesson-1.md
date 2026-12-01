@@ -64,6 +64,25 @@ refine:
   aiLink: { label: Gemini, url: https://gemini.google.com/ }
 keyTerms: [globalization, interdependence, scale]
 sourceIds: [world-bank-trade-share, world-bank-internet-use, us-census-apparel-imports, unesco-gced, gawc-world-cities, nyc-economic-development, who-travel-health]
+lessonFlow:
+  routine:
+    id: three-whys
+    steps:
+    - 무역 비중 지도와 생활 속 상품을 본다
+    - 세계적 연결이 **나에게**, **주변 사람·지역에**, **더 넓은 세계에** 왜 중요한지 각각 적는다
+    - 각 연결에 확인한 자료와 추가로 필요한 자료를 표시한다.
+    dataStatus: '기존: 국가별 무역 비중 지도·인터넷 이용률 등. 추가: 선택한 상품의 공급망 근거.'
+  reading:
+    instruction: 상품·정보·사람의 이동이 장소를 연결하고 지역마다 다른 영향을 만드는 과정을 자료에 근거해 설명할 수 있다.
+  data:
+    instruction: 무역 비중 지도와 생활 속 상품을 본다
+    status: '기존: 국가별 무역 비중 지도·인터넷 이용률 등. 추가: 선택한 상품의 공급망 근거.'
+  digital:
+    activity: 값이 있는 지도에서 국가 2~3곳을 골라 실제 지표값을 확인하고 질문–근거 카드에 근거를 기록한다.
+    result: 질문–근거 카드
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 내 질문 [ ]과 관찰 [ ]을 보고 다른 규모에서 살필 질문 두 개를 제안해 줘. 사실을 추측하지 말아 줘.
+
 ---
 ## 세계화의 의미
 

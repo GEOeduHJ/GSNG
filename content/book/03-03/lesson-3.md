@@ -84,6 +84,26 @@ sourceIds: [world-bank-wdi-catalog, world-bank-extreme-poverty-lines-2025, oecd-
 illustration:
   src: /images/03-03/fair-cooperation.webp
   alt: 가치사슬의 여러 참여자가 표식 없는 조명 부품과 완성품을 함께 살펴보며 의견을 나눈다.
+lessonFlow:
+  routine:
+    id: claim-support-question
+    steps:
+    - ODA 수원 비율과 개발 협력 자료를 본다
+    - 지원 분포 또는 방식에 관한 주장을 쓴다
+    - 자료를 근거로 제시한다
+    - 효과 판단에 필요한 자료를 질문한다.
+    dataStatus: '기존: ODA 수원 비율 지도. 추가: 지원 방식·성과·수원 공동체 자료; 공정무역 활동을 한다면 제품별 인증·가격·경로 자료.'
+  reading:
+    instruction: 공적개발원조와 개발 협력, 기업의 사회적 책임, 윤리적 소비가 공간적 불균등을 줄이는 방식을 설명할 수 있다.
+  data:
+    instruction: ODA 수원 비율과 개발 협력 자료를 본다
+    status: '기존: ODA 수원 비율 지도. 추가: 지원 방식·성과·수원 공동체 자료; 공정무역 활동을 한다면 제품별 인증·가격·경로 자료.'
+  digital:
+    activity: 지도에서 국가를 선택해 지표를 비교하고 지원 방식 설명 카드를 작성한다.
+    result: 지원 방식에 대한 설명 카드
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 내 주장 [ ]에서 ODA 분포 자료만으로 판단할 수 없는 효과를 질문해 줘.
+
 ---
 ## 국제 협력과 공적개발원조
 

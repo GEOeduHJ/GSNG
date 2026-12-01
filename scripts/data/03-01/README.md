@@ -3,9 +3,9 @@
 ## 자료 선정과 기준
 
 - 검수 반영으로 신규 WDI 스냅샷은 2024년으로 통일했다. 조출생률·조사망률·부양비·순이동은 각 217/217, 산업별 종사자 비율은 지표별 182/217 국가·경제 코드에 값이 있었다. 2025년 WPP·ILO 모형 전망 구간은 제외했다. WDI API 메타데이터의 `lastupdated`는 `2026-11-11`이며 각 지표 페이지는 CC BY 4.0을 표시한다. 산업별 종사자 비율은 ILO 모형 추정치다.
-- UN DESA World Population Prospects 2024에서 같은 연도인 2024년 중위 시나리오의 성별·5세 연령 자료를 썼다. CSV의 인구 단위는 천 명이다. `PopMale`과 `PopFemale`을 해당 국가의 21개 연령 구간 `PopTotal` 합계로 나누고 100을 곱해 전체 인구 대비 비율로 저장했다. WPP 2024 공식 Data Sources 간행물은 표·그림 재사용을 CC BY 3.0 IGO로 허용하며, [UN DESA 데이터 포털의 WPP 국가 프로필](https://population.un.org/dataportal/countryProfiles/types/1/topics/1/coreThemes/7/locations/392)도 WPP 2024 데이터의 CC BY 3.0 IGO 표기를 제공한다. 출처와 변환 내용을 manifest 캡션에 남겼다.
+- UN DESA World Population Prospects 2024의 한국·우간다 성별·5세 연령 자료에서 1990·2000·2010·2020·2024년을 선택했다. CSV 인구 단위는 천 명이다. `PopMale`과 `PopFemale`을 해당 국가·연도의 21개 연령 구간 `PopTotal` 합계로 나누고 100을 곱해 해당 연도 전체 인구 대비 비율로 저장했다. 1990–2020년은 WPP 역사 추계, 2024년은 중위 변이 전망이다. WPP 2024 공식 Data Sources 간행물은 재사용을 CC BY 3.0 IGO로 허용한다.
 - 신규 WPP 자료는 `WPP2024_Demographic_Indicators_Medium.csv.gz`를 사용했다. 인구 규모는 `TPopulation1July`(천 명)에 1,000을 곱해 명 단위로 저장하며 1950–2023년 추계와 2024–2100년 중위 전망을 구분해 기록했다. 대륙 비중은 공식 여섯 대륙 지역 인구를 같은 해 세계 인구로 나눴다. 2024년 이후 값은 전망이며 국가별 관측치가 아니다.
-- WPP 2024는 1950–2023년 추계와 2024–2100년 중위 변이 전망을 제공한다. 따라서 기존 인구 피라미드의 2024년 수치도 중위 변이 전망이며 개별 국가의 단일 인구조사 원자료가 아니다. 대상 국가는 대한민국·일본·우간다다.
+- WPP 2024는 1950–2023년 추계와 2024–2100년 중위 변이 전망을 제공한다. 1990·2000·2010·2020 피라미드 값은 관측 인구조사 원표가 아니라 WPP 추계이며 2024년 값은 전망이다. 한국·우간다 비교용 연도별 파일을 별도로 만들고 기존 2024 단일 스냅샷도 보존했다.
 - World Bank의 `SM.POP.TOTL.ZS`는 UN DESA International Migrant Stock를 출처로 표시한다. 국제 이주민 비율은 거주 인구 중 국제 이주민의 비중을 나타내며, 이주 흐름·이유·개인의 법적 지위를 뜻하지 않는다.
 - `BX.TRF.PWKR.DT.GD.ZS`는 개인 송금 수입의 GDP 대비 규모다. 송금은 유출 지역에 미칠 수 있는 경제적 경로를 보여 주지만, 국가별 비율만으로 이주가 경제에 미친 인과 효과를 설명하지 않는다.
 - 대한민국 체류 외국인 시계열은 만들지 않았다. 확인한 법무부 이민 통계 게시물에 공공누리 제4유형 표시가 있어, 이 작업처럼 자료를 추출·변환해 그래프로 재배포하는 데 맞는 조건임을 확인하지 못했다. [법무부 이민 통계 게시판](https://www.moj.go.kr/bbs/immigration/227/artclList.do)에서 통계별 유형을 다시 확인할 수 있다.
@@ -15,7 +15,7 @@
 | 절 | 단계 | 파일 | 활용 초점 |
 | --- | --- | --- | --- |
 | 1. 세계의 인구는 어디에 많이 분포할까? | 실제 자료 3개 | `population-density-map-2024.json`, `population-top10-2024.json`, `continent-population-share-wpp2024-1950-2100.json` | 인구 밀도·절대 인구·대륙별 인구 비중을 구분한다. |
-| 2. 인구 구조의 변화는 어떤 인구 문제를 가져올까? | 실제 자료 6개 + 개념도 1개 (총 7개) | `world-population-wpp2024-1950-2100.json`, `crude-birth-death-rates-1960-2024.json`, `pyramid-kor-2024.json`, `pyramid-uga-2024.json`, `dependency-ratios-2024.json`, `industry-employment-shares-2024.json`, `demographic-transition-schematic.svg` | 한국의 저출산·고령화 구조와 우간다의 젊은 연령 구조를 비교한다. 일본의 고령화는 2024년 부양비 자료에서 확인한다. |
+| 2. 인구 구조의 변화는 어떤 인구 문제를 가져올까? | 실제 자료 6개 + 개념도 1개 (총 7개) | `world-population-wpp2024-1950-2100.json`, `crude-birth-death-rates-1960-2024.json`, `population-pyramid-kor-series.json`, `population-pyramid-uga-series.json`, `dependency-ratios-2024.json`, `industry-employment-shares-2024.json`, `demographic-transition-schematic.svg` | 한국과 우간다를 1990·2000·2010·2020년 추계 및 2024년 중위 전망의 같은 시점으로 비교한다. |
 | 3. 세계의 인구는 왜 이주할까? | 실제 자료 3개 | `international-migrant-share-map-2024.json`, `personal-remittances-gdp-map-2024.json`, `net-migration-map-2024.json` | 이주민 비중·순이동·송금이라는 서로 다른 지표를 구분한다. 이주 동인은 `migration-drivers-schematic.svg`로 개념화한다. |
 
 소주제별 쪽수·학습 목표 취지·교과서 자료 종류와 자료 id 대응은 `content/textbook-map/03-01.yaml`에 기록했다. 두 SVG는 실제 통계가 아닌 개념도이며 수치 눈금이나 연도를 넣지 않았다.
@@ -39,8 +39,10 @@
 | `public/data/03-01/population-top10-2024.json` | 막대그래프 | 2024 | 580 B |
 | `public/data/03-01/age-65plus-map-2024.json` | 국가 단계 구분도 | 2024 | 5,024 B |
 | `public/data/03-01/pyramid-kor-2024.json` | 인구 피라미드 | 2024 | 616 B |
+| `public/data/03-01/population-pyramid-kor-series.json` | 인구 피라미드 시점 선택 | 1990·2000·2010·2020 추계; 2024 전망 | 3,364 B |
 | `public/data/03-01/pyramid-jpn-2024.json` | 인구 피라미드 | 2024 | 612 B |
 | `public/data/03-01/pyramid-uga-2024.json` | 인구 피라미드 | 2024 | 618 B |
+| `public/data/03-01/population-pyramid-uga-series.json` | 인구 피라미드 시점 선택 | 1990·2000·2010·2020 추계; 2024 전망 | 3,354 B |
 | `public/data/03-01/fertility-rate-series-1960-2024.json` | 시계열 선그래프 | 1960–2024 | 2,708 B |
 | `public/data/03-01/international-migrant-share-map-2024.json` | 국가 단계 구분도 | 2024 | 2,277 B |
 | `public/data/03-01/personal-remittances-gdp-map-2024.json` | 국가 단계 구분도 | 2024 | 4,427 B |

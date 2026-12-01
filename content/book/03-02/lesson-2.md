@@ -69,6 +69,26 @@ activity:
       - { id: response, label: 가능한 대응 }
 keyTerms: [food-security, food-market-concentration, spatial-inequality]
 sourceIds: [fao-food-security-dimensions, fao-food-loss-waste, fao-sofi-2025, fao-global-report-food-crises-2025, unctad-trade-development-report-2024]
+lessonFlow:
+  routine:
+    id: claim-support-question
+    steps:
+    - 영양 부족과 수입 의존 자료를 비교한다
+    - 원인에 대한 잠정 주장을 쓴다
+    - 근거와 반례를 함께 찾는다
+    - 분쟁·소득·유통 등 추가 확인 질문을 적는다.
+    dataStatus: '기존: 영양 부족·수입 의존 자료. 추가: 분쟁·소득·유통 자료.'
+  reading:
+    instruction: 식량 안보의 여러 차원과 식량 문제의 원인을 파악하고, 영양 부족·수입 의존 자료를 근거로 현상과 자료의 범위를 설명할 수 있다.
+  data:
+    instruction: 영양 부족과 수입 의존 자료를 비교한다
+    status: '기존: 영양 부족·수입 의존 자료. 추가: 분쟁·소득·유통 자료.'
+  digital:
+    activity: 두 지도를 비교하고 반례 국가를 기록해 설명을 수정한다.
+    result: 반례를 반영해 수정한 잠정 설명
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 내 주장 [ ]과 반례 [ ]에서 추가로 점검할 다른 설명을 제안해 줘.
+
 ---
 ## 식량 안보와 식량 접근
 

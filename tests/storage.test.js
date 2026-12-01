@@ -133,6 +133,18 @@ describe('routine state', () => {
   });
 });
 
+describe('lesson flow state', () => {
+  it('normalizes four-stage responses without overwriting prior routine slots', () => {
+    const response = { routineId: 'the-3-whys', steps: { 'step-1': '새 응답' }, dataNote: '관찰', result: '카드' };
+    const record = normalizeUnitRecord('01-01', {
+      routineState: { 'lesson-01-01-1': { inquiry: { think: '이전 응답' } } },
+      lessonFlowState: { 'lesson-01-01-1': { 'the-3-whys': response }, broken: 'skip' },
+    });
+    expect(record.lessonFlowState).toEqual({ 'lesson-01-01-1': { 'the-3-whys': response } });
+    expect(record.routineState['lesson-01-01-1'].inquiry.think).toBe('이전 응답');
+  });
+});
+
 describe('refine state', () => {
   it('defaults refineState to an object, drops non-object values, and keeps old activityState', () => {
     expect(normalizeUnitRecord('01-01', {}).refineState).toEqual({});
@@ -173,6 +185,61 @@ describe('result file routine fields', () => {
     expect(file.routineResponses).toEqual(record.routineState);
     expect(file.activityState).toEqual(record.activityState);
     expect(parseResultFile(JSON.stringify(file)).ok).toBe(true);
+  });
+  it('preserves lesson-flow evidence source references and source-specific notes', () => {
+    const sourceRef = { kind: 'lesson-flow', responseType: 'data-note', lessonId: 'lesson-01-01-2', routineId: 'the-3-whys', dataStepId: 'm2' };
+    const record = {
+      ...emptyUnitRecord('01-01'),
+      lessonFlowState: { 'lesson-01-01-2': { 'the-3-whys': { selectedDataId: 'm2', dataLabels: { m2: 'm2 그래프' }, dataNotes: { m2: '관찰' }, result: '카드' } } },
+      evidence: [
+        { id: 'e-flow', questionId: 'q1', lessonId: 'lesson-01-01-2', stepId: 'm2', note: '관찰', sourceRef },
+        { id: 'e-flow-result', questionId: 'q1', lessonId: 'lesson-01-01-2', stepId: 'm1', note: '새 결과물 초안', sourceRef: { kind: 'lesson-flow', responseType: 'result', lessonId: 'lesson-01-01-2', routineId: 'the-3-whys', dataAssignment: 'unassigned' } },
+        { id: 'e-legacy-result', questionId: 'q1', lessonId: 'lesson-01-01-2', stepId: 'm1', note: '옛 결과물', sourceRef: { kind: 'lesson-flow', responseType: 'result', lessonId: 'lesson-01-01-2', routineId: 'the-3-whys', dataStepIds: ['m1', 'm2'], dataLabels: { m1: 'm1 그래프', m2: 'm2 그래프' } } },
+      ],
+    };
+    const file = buildResultFile(record, unit, at);
+    const parsed = parseResultFile(JSON.stringify(file));
+    expect(parsed.ok).toBe(true);
+    expect(parsed.value.lessonFlowResponses).toEqual(record.lessonFlowState);
+    expect(parsed.value.evidence[0].sourceRef).toEqual(sourceRef);
+    expect(parsed.value.evidence[1].sourceRef).toEqual({ kind: 'lesson-flow', responseType: 'result', lessonId: 'lesson-01-01-2', routineId: 'the-3-whys', dataAssignment: 'unassigned' });
+    expect(parsed.value.evidence[2].sourceRef.dataStepIds).toEqual(['m1', 'm2']);
+  });
+  it('normalizes imported photo annotation JSON and isolates state from a different photo', () => {
+    const file = buildResultFile(emptyUnitRecord('02-03'), { id: '02-03', title: '자연환경과 문화' }, at);
+    file.lessonFlowResponses = {
+      'lesson-02-03-2': { 'looking-ten-times-two': { photoAnnotation: {
+        photoId: 'mahabodhi-bodh-gaya', zoom: 99,
+        annotations: [null, '문자', { x: 25, y: 50, observation: 42 }, { id: 'valid', x: 25, y: 50, observation: '관찰', interpretation: '해석' }],
+      } } },
+      'lesson-02-02-3': { 'beauty-and-truth': { photoAnnotation: {
+        photoId: 'mahabodhi-bodh-gaya', zoom: 2, annotations: [{ id: 'stale', x: 50, y: 50, observation: '다른 사진', interpretation: '' }],
+      } } },
+    };
+    const parsed = parseResultFile(JSON.stringify(file));
+    expect(parsed.ok).toBe(true);
+    expect(parsed.value.lessonFlowResponses['lesson-02-03-2']['looking-ten-times-two'].photoAnnotation).toEqual({
+      photoId: 'mahabodhi-bodh-gaya', zoom: 2.5,
+      annotations: [{ id: 'valid', x: 25, y: 50, observation: '관찰', interpretation: '해석' }],
+      quarantine: [
+        { reason: 'invalid-zoom', raw: 99 },
+        { reason: 'invalid-annotation', index: 0, raw: null },
+        { reason: 'invalid-annotation', index: 1, raw: '문자' },
+        { reason: 'invalid-annotation', index: 2, raw: { x: 25, y: 50, observation: 42 } },
+      ],
+    });
+    const isolated = parsed.value.lessonFlowResponses['lesson-02-02-3']['beauty-and-truth'].photoAnnotation;
+    expect(isolated).toMatchObject({ photoId: 'sagarmatha-lobuche-gorak-shep', zoom: 1, annotations: [], quarantine: [{ reason: 'different-photo' }] });
+    expect(isolated.quarantine[0].raw).toEqual({
+      photoId: 'mahabodhi-bodh-gaya', zoom: 2, annotations: [{ id: 'stale', x: 50, y: 50, observation: '다른 사진', interpretation: '' }],
+    });
+    const reexported = parseResultFile(JSON.stringify(buildResultFile({
+      ...emptyUnitRecord('02-03'), lessonFlowState: parsed.value.lessonFlowResponses,
+    }, { id: '02-03', title: '자연환경과 문화' }, at)));
+    expect(reexported.value.lessonFlowResponses['lesson-02-03-2']['looking-ten-times-two'].photoAnnotation.quarantine).toEqual(
+      parsed.value.lessonFlowResponses['lesson-02-03-2']['looking-ten-times-two'].photoAnnotation.quarantine,
+    );
+    expect(reexported.value.lessonFlowResponses['lesson-02-02-3']['beauty-and-truth'].photoAnnotation.quarantine[0].raw).toEqual(isolated.quarantine[0].raw);
   });
   it('reads old files without the new fields', () => {
     const file = buildResultFile(emptyUnitRecord('01-01'), unit, at);

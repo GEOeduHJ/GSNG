@@ -81,6 +81,26 @@ activity:
       - { id: additional, label: 지역별 재해와 생활을 설명하는 데 더 필요한 자료 }
 keyTerms: [landform, human-environment-interaction]
 sourceIds: [natural-earth-physical-regions, usgs-cratons, usgs-dynamic-earth, usgs-continent-change, nps-landforms, world-bank-wdi-03-01, world-bank-wdi-02-02]
+lessonFlow:
+  routine:
+    id: parts-people-interactions
+    steps:
+    - 대지형·인구 밀도·저지대 지도와 사례를 본다
+    - 지형과 시설 등 요소를 찾는다
+    - 관련 주민·기관을 적는다
+    - 지형·활동·위험의 관계를 화살표로 연결한다.
+    dataStatus: '기존: 인구 밀도 지도. 추가: 비교할 지형·저지대 자료 및 사례 확인.'
+  reading:
+    instruction: 세계의 주요 대지형을 구분하고 지형 조건이 정착·산업·재해 대응에 미치는 영향을 설명할 수 있다.
+  data:
+    instruction: 대지형·인구 밀도·저지대 지도와 사례를 본다
+    status: '기존: 인구 밀도 지도. 추가: 비교할 지형·저지대 자료 및 사례 확인.'
+  digital:
+    activity: 두 지도를 나란히 보고 요인 관계도를 작성한다.
+    result: 지형·인구·위험 요인 관계도
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 내 관계도 [ ]에서 상관과 원인을 혼동한 부분이 있는지 질문해 줘.
+
 ---
 ## 세계 대지형의 분포
 

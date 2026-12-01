@@ -20,7 +20,7 @@ steps:
     caption: 현재 유로 지역 회원국의 공용 화폐 도입 연도, 2026년 기준
     source: u0102-euro-area-accession-year
     alt: 유로를 사용하는 현재 회원국의 공용 화폐 도입 연도를 국가별 색으로 나타냈다. 값이 없는 국가는 유로 지역 밖이며 유럽연합 비회원국을 뜻하지 않는다.
-    config: { kind: choropleth, unit: '유로 도입 연도' }
+    config: { kind: choropleth, unit: '유로 도입 연도', linkToStepId: d3, linkDefaultYear: 2025 }
     concepts: [region, regional-integration, scale]
   - id: d3
     type: chart
@@ -29,7 +29,15 @@ steps:
     caption: EU27_2020 집계 기준 역내 재화 수출액, 2002–2025년
     source: u0102-intra-eu-exports
     alt: 2020년 기준 27개국 조합을 사용한 EU27_2020 역내 재화 수출액을 연도별로 나타냈다. 금액은 백만 유로의 명목값이다.
-    config: { kind: line, maxYear: 2025, unit: '백만 유로' }
+    config:
+      kind: line
+      maxYear: 2025
+      unit: '백만 유로'
+      explorer: euro
+      defaultSelection: { year: 2025 }
+      files:
+        - { url: /data/01-02/intra-eu-exports-series.json, sourceId: u0102-intra-eu-exports, period: '2002–2025', unit: '백만 유로 · 명목' }
+        - { url: /data/01-02/euro-area-accession-year-map.json, sourceId: u0102-euro-area-accession-year, period: '2026년 현재 회원국의 도입연도', unit: '년' }
     concepts: [region, regional-integration, scale]
   - id: d4
     type: image
@@ -66,6 +74,26 @@ activity:
       - { id: participation, label: 영향을 받는 주체의 참여와 의견 반영 }
 keyTerms: [region, regional-integration, regional-separation, scale]
 sourceIds: [eu-history-01-02, eu-euro-area-01-02, eurostat-intra-eu-trade-01-02, eurostat-eu27-2020-code, nato-members-01-02, barbados-republic-01-02]
+lessonFlow:
+  routine:
+    id: projecting-across-time
+    steps:
+    - 유로 도입 연도와 역내 교역 자료를 보고 현재 아는 것을 기록한다
+    - 서로 다른 과거 시점의 변화를 확인한다
+    - 미래의 가능한 경로와 조건을 제시한다
+    - 시간 범위를 넓힌 뒤 달라진 생각을 적는다.
+    dataStatus: '기존: 유로 도입 연도·역내 교역 그래프. 추가: 과거 다른 시점 및 제도 변화 자료.'
+  reading:
+    instruction: 지역의 경계와 관계가 변화하는 사례를 자료로 살펴보고 변화에 능동적으로 대응할 이유를 설명할 수 있다.
+  data:
+    instruction: 유로 도입 연도와 역내 교역 자료를 보고 현재 아는 것을 기록한다
+    status: '기존: 유로 도입 연도·역내 교역 그래프. 추가: 과거 다른 시점 및 제도 변화 자료.'
+  digital:
+    activity: 지도와 그래프의 시점을 맞춰 보고 2045년 조건부 시나리오 기사를 쓴다.
+    result: 2045년 조건부 시나리오 기사
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 내 시나리오 [ ]에 필요한 가정과 검증할 과거 자료를 구분해 줘.
+
 ---
 ## 지역 관계는 다시 구성된다
 

@@ -7,13 +7,21 @@ export const BELOW_COLOR = '#f4f7f5';
 export const SPECIAL_COLOR = '#c9b8d9';
 export const COUNTRY_HIT_RADII = Object.freeze([0, 3, 6, 10]);
 
+/** Convert a finite number or non-empty numeric string; keep missing and malformed source values missing. */
+export function finiteNumber(value) {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  if (typeof value !== 'string' || value.trim() === '') return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
 /** `below` lists countries the source reports only as under a threshold (e.g. '<0.1'): not missing, just tiny. */
 export function joinValues(geojson, values = {}, below = {}, special = {}) {
   return {
     ...geojson,
     features: (geojson.features ?? []).map((feature) => {
       const iso = feature.properties?.iso_a3;
-      const value = iso && values[iso] != null ? Number(values[iso]) : null;
+      const value = iso ? finiteNumber(values[iso]) : null;
       return { ...feature, properties: { ...feature.properties, value, below: Boolean(iso && below[iso]), special: Boolean(iso && special[iso]) } };
     }),
   };
@@ -38,7 +46,7 @@ function ascendingAbove(cuts, minimum) {
  * are cut from the values above it so the map keeps useful detail.
  */
 export function classBreaks(values, classes = 5) {
-  const sorted = values.filter((value) => value != null && Number.isFinite(Number(value))).map(Number).sort((a, b) => a - b);
+  const sorted = values.map(finiteNumber).filter((value) => value != null).sort((a, b) => a - b);
   if (!sorted.length) return [];
   const minimum = sorted[0];
   let breaks = ascendingAbove(quantileCuts(sorted, classes), minimum);
@@ -51,6 +59,7 @@ export function classBreaks(values, classes = 5) {
 
 export function topValues(values = {}, names = {}, count = 10) {
   return Object.entries(values)
+    .map(([iso, value]) => [iso, finiteNumber(value)])
     .filter(([, value]) => value != null)
     .sort(([, a], [, b]) => b - a)
     .slice(0, count)
@@ -58,8 +67,9 @@ export function topValues(values = {}, names = {}, count = 10) {
 }
 
 export function formatNumber(value) {
-  if (value == null || value === '' || !Number.isFinite(Number(value))) return value == null || value === '' ? '–' : String(value);
-  return Number(value).toLocaleString('en-US', { maximumFractionDigits: 1 });
+  const number = finiteNumber(value);
+  if (number == null) return value == null || value === '' ? '–' : String(value);
+  return number.toLocaleString('en-US', { maximumFractionDigits: 1 });
 }
 
 export function legendLabels(breaks) {
@@ -127,8 +137,7 @@ export function countryOptions(baseGeojson, payload) {
   const names = countryNames(baseGeojson);
   return Object.entries(names)
     .map(([iso, name]) => {
-      const rawValue = payload?.values?.[iso];
-      const value = rawValue == null || rawValue === '' || !Number.isFinite(Number(rawValue)) ? null : Number(rawValue);
+      const value = finiteNumber(payload?.values?.[iso]);
       return { iso, name, value };
     })
     .sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
@@ -138,10 +147,7 @@ export function countryOptions(baseGeojson, payload) {
 export function pickCountry(features = [], pointIso) {
   const withValues = (features ?? []).filter((feature) => {
     const properties = feature?.properties;
-    return properties?.iso_a3
-      && properties.value != null
-      && properties.value !== ''
-      && Number.isFinite(Number(properties.value));
+    return properties?.iso_a3 && finiteNumber(properties.value) != null;
   });
   if (pointIso != null) {
     const containing = withValues.find((feature) => String(feature.properties.iso_a3) === String(pointIso));
@@ -160,8 +166,9 @@ export function pickNearestCountry(hitsByRadius = [], pointIso) {
 }
 
 export function formatValue(value, unit) {
-  if (value == null || value === '' || !Number.isFinite(Number(value))) return '자료 없음';
-  const formatted = Number(value).toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const number = finiteNumber(value);
+  if (number == null) return '자료 없음';
+  const formatted = number.toLocaleString('ko-KR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   if (!unit) return formatted;
   return unit === '%' ? `${formatted}%` : `${formatted} ${unit}`;
 }

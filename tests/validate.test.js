@@ -177,6 +177,7 @@ describe('module lessons', () => {
   const linked = (id, path = '/data/01-01/trade.json') => ({ ...chart(id, 'wdi-trade', path), label: `${id} 그래프` });
   const moduleOverrides = (extra = {}) => ({
     format: 'module', opener: '생각 열기', summary: ['하나', '둘', '셋'],
+    lessonFlow: { routine: { id: 'claim-support-question', steps: ['주장', '근거', '질문'], dataStatus: '기존 자료' }, reading: { instruction: '본문의 핵심 개념을 찾는다' }, data: { instruction: '자료를 비교한다', status: '기존 자료' }, digital: { activity: '자료를 선택해 비교한다', result: '근거 카드', availability: '기존 지도; 전용 UI는 제안', aiPrompt: '추가 질문을 제안해 줘' } },
     steps: [linked('m1'), linked('m2'), linked('m3')],
     sections: [
       { title: '가', paragraphs: [{ text: '가1', refs: ['m1'] }, { text: '가2', refs: [] }] },
@@ -195,6 +196,26 @@ describe('module lessons', () => {
   it('requires opener and inquiry routines on module lessons', () => {
     expect(errorsFor({ routines: { opener: { id: 'see-think-wonder', prompt: '열기' } } })).toEqual(expect.arrayContaining([expect.stringContaining('routines missing: inquiry')]));
     expect(errorsFor({ routines: {} })).toEqual(expect.arrayContaining([expect.stringContaining('routines missing: opener')]));
+  });
+
+  it('requires complete four-stage contextual metadata and a known principal routine', () => {
+    expect(errorsFor({ lessonFlow: null })).toContain('01-01 lesson 1: lessonFlow missing');
+    expect(errorsFor({ lessonFlow: { ...moduleOverrides().lessonFlow, routine: { id: 'missing', steps: ['한 단계', '두 단계'], dataStatus: '기존 자료' } } })).toContain('01-01 lesson 1: lessonFlow unknown routine: missing');
+    expect(errorsFor({ lessonFlow: { ...moduleOverrides().lessonFlow, digital: { activity: '조작' } } })).toContain('01-01 lesson 1: lessonFlow digital result missing');
+    expect(errorsFor({ lessonFlow: { ...moduleOverrides().lessonFlow, digital: { activity: '조작', result: '결과물' } } })).toContain('01-01 lesson 1: lessonFlow digital availability missing');
+  });
+
+  it('accepts optional lessonFlow data source links and rejects invalid links', () => {
+    const base = moduleOverrides().lessonFlow;
+    expect(errorsFor({ lessonFlow: { ...base, data: { ...base.data, sourceLinks: [{ label: '원문', url: 'https://example.org/page', note: '외부 페이지' }] } } })).toEqual([]);
+    expect(errorsFor({ lessonFlow: { ...base, data: { ...base.data, sourceLinks: [{ label: '원문', url: 'javascript:alert(1)', note: '외부 페이지' }] } } })).toContain('01-01 lesson 1: lessonFlow data sourceLinks must have a label, https URL and note');
+    expect(errorsFor({ lessonFlow: { ...base, data: { ...base.data, sourceLinks: 'https://example.org' } } })).toContain('01-01 lesson 1: lessonFlow data sourceLinks must be an array');
+  });
+
+  it('requires contextual routine steps to be non-empty strings', () => {
+    const base = moduleOverrides().lessonFlow;
+    expect(errorsFor({ lessonFlow: { ...base, routine: { ...base.routine, steps: ['구체 절차', 2] } } })).toContain('01-01 lesson 1: lessonFlow routine.steps must contain 2-5 contextual steps');
+    expect(errorsFor({ lessonFlow: { ...base, routine: { ...base.routine, steps: ['구체 절차', '   '] } } })).toContain('01-01 lesson 1: lessonFlow routine.steps must contain 2-5 contextual steps');
   });
 
   it('reports unknown refs, unlinked steps and missing summary/opener', () => {
@@ -283,7 +304,7 @@ describe('routines', () => {
   it('checks step counts and toQuestion limits in the library', () => {
     const bad = { ...library, one: { id: 'one', name: 'One', nameKo: '하나', steps: [step('a')] }, two: { id: 'two', name: 'Two', nameKo: '둘', steps: [step('a', { toQuestion: true }), step('b', { toQuestion: true })] } };
     const errors = runWith(bad, {});
-    expect(errors).toEqual(expect.arrayContaining([expect.stringContaining('routine one: steps 1 (need 2-4)'), expect.stringContaining('routine two: toQuestion steps 2 (max 1)')]));
+    expect(errors).toEqual(expect.arrayContaining([expect.stringContaining('routine one: steps 1 (need 2-5)'), expect.stringContaining('routine two: toQuestion steps 2 (max 1)')]));
   });
   it('reports unknown routines and missing prompts', () => {
     const errors = runWith(library, { opener: { id: 'nope', prompt: 'x' }, inquiry: { id: 'see-think-wonder', prompt: ' ' } });

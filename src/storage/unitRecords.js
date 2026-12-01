@@ -23,6 +23,7 @@ export function emptyUnitRecord(unitId) {
     stageTimes: {},
     activityState: {},
     routineState: {},
+    lessonFlowState: {},
     refineState: {},
   };
 }
@@ -118,6 +119,9 @@ export function normalizeUnitRecord(unitId, value = {}) {
     activityState: record.activityState && typeof record.activityState === 'object' ? record.activityState : {},
     routineState: isPlainObject(record.routineState)
       ? Object.fromEntries(Object.entries(record.routineState).filter(([, value]) => isPlainObject(value)))
+      : {},
+    lessonFlowState: isPlainObject(record.lessonFlowState)
+      ? Object.fromEntries(Object.entries(record.lessonFlowState).filter(([, value]) => isPlainObject(value)))
       : {},
     refineState: isPlainObject(record.refineState)
       ? Object.fromEntries(Object.entries(record.refineState).filter(([, value]) => isPlainObject(value)))

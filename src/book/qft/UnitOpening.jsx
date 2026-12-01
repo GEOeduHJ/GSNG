@@ -113,7 +113,7 @@ function Produce({ record, update }) {
                 {QUESTION_ORIGINS.map((origin) => <option key={origin.value} value={origin.value}>{origin.label}</option>)}
               </select>
             </>}
-            {question?.fromLessonId && <span className="badge">{LESSON_BORN_LABEL}</span>}
+            {question?.fromLessonId && <span className="badge">{question.lessonQft ? '소절 QFT 독립 질문' : LESSON_BORN_LABEL}</span>}
             {question && <button type="button" className="text-button" aria-label={`질문 ${index + 1} 지우기`} onClick={() => update((current) => ({ ...current, questions: current.questions.filter((item) => item.id !== question.id) }))}>지우기</button>}
           </li>
         ))}
@@ -174,7 +174,7 @@ function Prioritize({ record, update }) {
               <input type="checkbox" checked={question.selected} disabled={!question.selected && count >= 3} onChange={() => toggle(question)} />
               {question.text}
             </label>
-            {question.fromLessonId && <span className="badge">{LESSON_BORN_LABEL}</span>}
+            {question.fromLessonId && <span className="badge">{question.lessonQft ? '소절 QFT 독립 질문' : LESSON_BORN_LABEL}</span>}
             {question.selected && question.convertedText?.trim() && (
               <div>
                 {[['original', `처음 질문: ${question.text}`], ['converted', `바꾼 질문: ${question.convertedText}`]].map(([value, text]) => (

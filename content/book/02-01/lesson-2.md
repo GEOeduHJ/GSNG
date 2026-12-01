@@ -67,6 +67,26 @@ activity:
       - { id: more-evidence, label: 추가 자료가 필요한 주장 }
 keyTerms: [climate, climate-region, human-environment-interaction]
 sourceIds: [noaa-climate-classification, noaa-tropical-rain-belt, beck-2023-koppen-geiger, fao-climate-crop-growth, fao-irrigated-crop-calendars]
+lessonFlow:
+  routine:
+    id: claim-support-question
+    steps:
+    - 마나우스·뭄바이 기후 그래프와 생활 사례를 본다
+    - 우기·건기 생활에 관한 설명을 쓴다
+    - 기후 수치와 생활 사례로 뒷받침한다
+    - 그래프만으로 알 수 없는 생활 조건을 질문한다.
+    dataStatus: '기존: 마나우스·뭄바이 기후 그래프. 추가: 출처가 확인된 다양한 생활 사례.'
+  reading:
+    instruction: 열대 기후의 우기·건기와 연중 강수 차이를 설명하고, 농업·주거·관광·목축 사례를 비교한다.
+  data:
+    instruction: 마나우스·뭄바이 기후 그래프와 생활 사례를 본다
+    status: '기존: 마나우스·뭄바이 기후 그래프. 추가: 출처가 확인된 다양한 생활 사례.'
+  digital:
+    activity: 기후 그래프와 사례를 연결해 우기·건기 생활 달력을 텍스트로 만든다.
+    result: 자료를 연결한 우기·건기 생활 달력
+    availability: '현재 제공: 1–12월 각 달을 우기·건기·미분류·불확실로 직접 분류하고 생활 활동, 근거와 자료 출처를 적어 달력을 저장한다. 기후 그래프는 평년 기후 자료이며 생활 활동 사례를 자동으로 제공하거나 계절·활동을 추론하지 않는다.'
+    aiPrompt: 내 생활 달력 [ ]에서 자료로 확인된 내용과 추가 근거가 필요한 내용을 나눠 줘.
+
 ---
 ## 열대 기후와 강수 계절성
 

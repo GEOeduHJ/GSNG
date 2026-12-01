@@ -78,6 +78,25 @@ activity:
       - { id: shared, label: 공동 성지 }
 keyTerms: [religious-tradition, religious-landscape, cultural-diffusion, cultural-diversity]
 sourceIds: [pew-global-religious-change-2025, geonames-gazetteer, harvard-pluralism-religion-guidelines, harvard-pluralism-christianity, harvard-pluralism-islam, harvard-pluralism-islamic-practices, harvard-pluralism-salat, harvard-pluralism-mosque-minaret-mihrab, harvard-pluralism-islamic-society-boston-cultural-center, harvard-pluralism-buddhism, harvard-pluralism-buddhism-expansion, harvard-pluralism-hinduism, harvard-pluralism-hindu-textures, harvard-pluralism-judaism-god-torah-israel, harvard-pluralism-synagogue, harvard-pluralism-jerusalem, harvard-pluralism-varanasi, unesco-bodh-gaya]
+lessonFlow:
+  routine:
+    id: looking-ten-times-two
+    steps:
+    - 공개 이용 가능한 경관 사진을 천천히 보고 관찰을 열 개 적는다
+    - 다시 보며 놓친 요소 열 개를 추가한다
+    - 사진 설명·지도와 비교해 관찰과 해석을 구분한다.
+    dataStatus: '앱에 포함된 인도 보드가야 마하보디 사원 사진과 관련 도시 지도를 함께 본다. 이 사진은 특정 장소 사례이며 모든 불교 경관을 대표하지 않는다.'
+  reading:
+    instruction: 주요 종교의 핵심 가르침과 대표 경관을 비교하고, 성지와 순례가 지역의 장소에 부여하는 의미를 설명할 수 있다.
+  data:
+    instruction: 공개 이용 가능한 경관 사진을 천천히 보고 관찰을 열 개 적는다
+    status: '앱에 포함된 인도 보드가야 마하보디 사원 사진. 관찰한 건축·주변 요소와 종교적 의미에 대한 해석을 분리하고, 장소 설명과 도시 지도로 비교한다.'
+  digital:
+    activity: 앱 안 사진을 확대·주석하고 사진에서 보이는 내용과 설명 자료에 근거한 해석을 나누어 기록한다.
+    result: 관찰 주석과 관찰·해석 구분
+    availability: '앱에 포함된 사진을 확대하고 상대 위치에 주석을 추가·이동·삭제할 수 있다. 각 주석의 관찰과 해석은 분리해 이 기기에 저장한다. 사진은 특정 장소 사례이며 모든 불교 경관을 대표하지 않는다.'
+    aiPrompt: 내 관찰 목록 [ ]에서 사진으로 보이는 것과 해석을 구분해 줘.
+
 ---
 ## 핵심 가르침과 종교 경관
 

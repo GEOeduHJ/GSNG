@@ -65,6 +65,26 @@ sourceIds: [fao-agroecological-zoning, fao-food-balances, fao-food-balances-hand
 illustration:
   src: /images/02-04/food-exchange.webp
   alt: 여러 사람이 재료와 향신료를 건네며 함께 조리하고, 변화한 음식을 나눈다.
+lessonFlow:
+  routine:
+    id: see-think-me-we
+    steps:
+    - 쌀·밀 공급 열량 지도와 음식 사례를 살핀다
+    - 관찰과 해석을 구분한다
+    - 자신의 식생활과 연결한다
+    - 생산·유통·문화 교류라는 넓은 연결을 적는다.
+    dataStatus: '기존: 쌀·밀 공급 열량 지도. 추가: 유통 경로·음식 사례 출처.'
+  reading:
+    instruction: 자연환경과 역사·종교, 교류가 음식 문화에 함께 작용하는 방식을 실제 자료로 살펴보고 공급 통계의 범위를 설명할 수 있다.
+  data:
+    instruction: 쌀·밀 공급 열량 지도와 음식 사례를 살핀다
+    status: '기존: 쌀·밀 공급 열량 지도. 추가: 유통 경로·음식 사례 출처.'
+  digital:
+    activity: 지도 비교와 관계 카드로 자신의 식생활과 공간 연결을 설명한다.
+    result: 식생활과 장소의 연결 설명
+    availability: '현재 제공: 이 소절에서 연결 자료를 살펴보고 자료별 관찰·근거를 기록하며 결과물을 입력·저장할 수 있다. 지도·그래프 조작은 소절별 자료와 도구에 따라 다르며, 연도 필터·지도 레이어 중첩·관계망 그리기·경로 분석 등의 제공 여부와 범위는 각 활동 설명을 따른다. 이런 기능이 모든 소절에 공통으로 제공되는 것은 아니다.'
+    aiPrompt: 내 연결 설명 [ ]에서 지도만으로 확인할 수 없는 부분을 찾아 질문해 줘.
+
 ---
 ## 음식 문화와 자연적 요인
 

@@ -69,9 +69,11 @@ routines:
     category: [digging_deeper_into_ideas, perspective_taking]
     url: https://pz.harvard.edu/resources/projecting-across-time
     steps:
+      - { id: before, label: 처음 생각, hint: 자료를 살피기 전에 이 주제에 관해 알고 있거나 예상하는 점을 적는다. }
       - { id: past, label: 과거, hint: 이 주제가 예전에는 어떤 모습이었을지 적는다. }
       - { id: present, label: 현재, hint: 지금은 어떤 모습인지 자료를 근거로 적는다. }
       - { id: future, label: 미래, hint: 앞으로 어떻게 바뀔 수 있을지와 그 까닭을 적는다. }
+      - { id: now, label: 지금 달라진 생각, hint: 시간 범위를 넓혀 살핀 뒤 처음 생각과 달라진 점을 적는다. }
   projecting-across-distance:
     name: Projecting Across Distance
     nameKo: 거리를 넘어 보기
@@ -114,6 +116,7 @@ routines:
     steps:
       - { id: option-a, label: 선택지 가, hint: 첫째 선택지와 그것으로 얻고 잃는 것을 적는다. }
       - { id: option-b, label: 선택지 나, hint: 둘째 선택지와 그것으로 얻고 잃는 것을 적는다. }
+      - { id: middle, label: 절충 지점, hint: 양쪽 선택의 정도를 조절한 중간 선택지와 그 조건을 적는다. }
       - { id: both, label: 둘 다 얻는 길, hint: 두 선택지의 장점을 함께 살리는 방법을 적는다. }
       - { id: choice, label: 나의 선택, hint: 어떤 길을 고를지와 그 까닭을 적는다. }
   step-in-step-out-step-back:
@@ -231,7 +234,7 @@ routines:
       - { id: rethink, label: 다시 생각하기, hint: 여러 관점을 살핀 뒤 이 주장을 어떻게 보는지 적는다. }
   unveiling-stories:
     name: Unveiling Stories
-    adapted: 원래 다섯 질문 가운데 「새로운 이야기」를 빼고 넷만 썼다
+    adapted: 원래 다섯 질문 가운데 빠졌던 「새 이야기」를 다시 포함했다
     nameKo: 숨은 이야기 찾기
     category: [global_thinking, digging_deeper_into_ideas]
     url: https://pz.harvard.edu/resources/unveiling-stories
@@ -239,6 +242,7 @@ routines:
       - { id: story, label: 드러난 이야기, hint: 이 자료나 사진이 보여 주는 이야기를 적는다. }
       - { id: human, label: 사람의 이야기, hint: 그 안에 담긴 사람들의 삶과 마음을 적는다. }
       - { id: world, label: 세계의 이야기, hint: 이 이야기가 세계의 어떤 흐름과 이어지는지 적는다. }
+      - { id: new, label: 새롭게 보이는 이야기, hint: 자료를 새롭게 살핀 뒤 다르게 이해하게 된 점을 적는다. }
       - { id: untold, label: 가려진 이야기, hint: 드러나지 않은 이야기나 빠진 목소리를 적는다. }
   values-identities-actions:
     name: Values, Identities, Actions
